@@ -2,21 +2,21 @@
 (function (G) {
   'use strict';
   const CALC = (G.CALC = G.CALC || {}), F = CALC.formato, { rico, esc, num, util } = F, S = (CALC.simulacro = {});
-  const UN = { U1: 'Funciones', U2: 'Límites y continuidad', U3: 'La derivada', U4: 'Cadena e implícita', U5: 'Razones y diferenciales', U6: 'Extremos y optimización' };
+  const UN = { U1: 'Funciones', U2: 'Límites y continuidad', U3: 'La derivada', U4: 'Cadena e implícita', U5: 'Aplicaciones de la derivada', U6: 'Extremos y optimización' };
   const SEG = [['s1', 'Seguimiento 1 (unidades 1 y 2)'], ['s2', 'Seguimiento 2 (unidades 3 y 4)'], ['s3', 'Seguimiento 3 (unidades 5 y 6)'], ['todo', 'Todo el curso']];
   S.UNIDADES = UN; let ex = null, cont = null, z = null, reloj = 0;
   /** Reparte las preguntas entre los módulos del seguimiento sin repetir enunciado. */
-  S.armar = (seg, n, azar) => {
-    const ms = CALC.MODULOS.filter((m) => m.reto && (seg === 'todo' || m.grupo === seg)), o = [], ya = new Set(), orden = ms.map((m) => [m, azar.ent(0, 1e6)]).sort((a, b) => a[1] - b[1]).map((q) => q[0]);
-    for (let i = 0; o.length < n && i < n * 40; i++) { const m = orden[o.length % orden.length], q = m.reto(azar), k = q.q.replace(/[\d.,−-]+/g, '#'); if (ya.has(q.q) || (ya.has(k) && i < n * 20)) continue; ya.add(q.q); ya.add(k); o.push({ ...q, m }); }
+  S.armar = (seg, n, azar, nivel = 'av') => {
+    const ms = CALC.MODULOS.filter((m) => m.reto && (nivel !== 'bas' || CALC.BASICOS.includes(m.id)) && (seg === 'todo' || m.grupo === seg)), o = [], ya = new Set(), orden = ms.map((m) => [m, azar.ent(0, 1e6)]).sort((a, b) => a[1] - b[1]).map((q) => q[0]);
+    for (let i = 0; o.length < n && i < n * 40; i++) { const m = orden[o.length % orden.length], q = CALC.retoDe(m, nivel === 'mix' ? (azar.ent(0, 1) ? 'av' : 'bas') : nivel, azar), k = q.q.replace(/[\d.,−-]+/g, '#'); if (ya.has(q.q) || (ya.has(k) && i < n * 20)) continue; ya.add(q.q); ya.add(k); o.push({ ...q, m }); }
     return o.sort((a, b) => a.m.orden - b.m.orden);
   };
   S.vale = (x, t) => F.lecturas(t).some((v) => Math.abs(v - x.r) <= Math.max(x.abs || 0, (x.tol ?? 0.02) * Math.abs(x.r)) + 1e-9);
   S.abrir = (el, azar) => { cont = el; z = azar; if (ex) return; inicio(); };
   function inicio() {
     clearInterval(reloj); ex = null;
-    cont.innerHTML = `<h1>Simulacro de examen</h1><p>Las preguntas salen al azar y con números distintos cada vez. Responde con un número; se acepta coma o punto y una diferencia pequeña por redondeo. La nota es sobre 5,0.</p><form><div class="sm-op"><label>Qué evaluar<select id="sm-seg">${SEG.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label><label>Preguntas<select id="sm-n"><option>5</option><option selected>10</option><option>15</option></select></label><label>Tiempo<select id="sm-t"><option value="0">Sin límite</option><option value="30">30 minutos</option><option value="60" selected>60 minutos</option><option value="90">90 minutos</option></select></label></div><p style="margin-top:20px"><button class="btn">Empezar</button></p></form>`;
-    cont.querySelector('form').onsubmit = (e) => { e.preventDefault(); const seg = cont.querySelector('#sm-seg').value; ex = { seg, l: S.armar(seg, Number(cont.querySelector('#sm-n').value), z), t0: Date.now(), lim: Number(cont.querySelector('#sm-t').value) * 60 }; examen(); };
+    cont.innerHTML = `<h1>Simulacro de examen</h1><p>Las preguntas salen al azar y con números distintos cada vez. Responde con un número; se acepta coma o punto y una diferencia pequeña por redondeo. La nota es sobre 5,0.</p><form><div class="sm-op"><label>Qué evaluar<select id="sm-seg">${SEG.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label><label>Nivel<select id="sm-v"><option value="av">De examen</option><option value="mix">Mezclado</option><option value="bas">Básico</option></select></label><label>Preguntas<select id="sm-n"><option>5</option><option selected>10</option><option>15</option></select></label><label>Tiempo<select id="sm-t"><option value="0">Sin límite</option><option value="30">30 minutos</option><option value="60" selected>60 minutos</option><option value="90">90 minutos</option></select></label></div><p style="margin-top:20px"><button class="btn">Empezar</button></p></form>`;
+    cont.querySelector('form').onsubmit = (e) => { e.preventDefault(); const seg = cont.querySelector('#sm-seg').value; ex = { seg, l: S.armar(seg, Number(cont.querySelector('#sm-n').value), z, cont.querySelector('#sm-v').value), t0: Date.now(), lim: Number(cont.querySelector('#sm-t').value) * 60 }; examen(); };
   }
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function examen() {
@@ -28,7 +28,7 @@
   }
   function nota() {
     const n = ex.l.length, b = ex.l.filter((x) => x.ok).length, us = [...new Set(ex.l.map((x) => x.m.unidad))], fallo = [...new Map(ex.l.filter((x) => !x.ok).map((x) => [x.m.id, x.m])).values()];
-    cont.innerHTML = `<h1>${b === n ? 'Todas correctas' : `${b} de ${n} correctas`}</h1><p class="sm-nota" style="color:var(--tinta)">${num((5 * b) / n, 1)}</p><p>Tiempo: ${mmss(ex.dur)}.${fallo.length ? ' Para repasar: ' + fallo.map((m) => `<a href="#${m.id}" style="color:var(--pri)">${rico(m.corto)}</a>`).join(', ') + '.' : ''}</p><div class="sm-un">${us.map((u) => { const l = ex.l.filter((x) => x.m.unidad === u), k = l.filter((x) => x.ok).length; return `<div><span>${UN[u]}</span><i style="--k:${(100 * k) / l.length}%"></i><b>${k} de ${l.length}</b></div>`; }).join('')}</div><ol class="sm-l">${ex.l.map((x, i) => `<li><small>Pregunta ${i + 1}</small><p>${rico(x.q)}</p><p class="${x.ok ? 'bien' : 'mal'}"><b>${x.ok ? 'Correcta.' : x.t ? `Escribiste ${esc(x.t)}.` : 'Sin responder.'} Respuesta: ${rico(util(x.r, 4))} ${rico(x.un || '')}</b></p><p>${rico(x.e)}</p></li>`).join('')}</ol><p><button type="button" class="btn" id="sm-otro">Otro simulacro</button></p>`;
+    cont.innerHTML = `<h1>${b === n ? 'Todas correctas' : `${b} de ${n} correctas`}</h1><p class="sm-nota" style="color:var(--tinta)">${num((5 * b) / n, 1)}</p><p>Tiempo: ${mmss(ex.dur)}.${fallo.length ? ' Para repasar: ' + fallo.map((m) => `<a href="#${m.id}" style="color:var(--pri)">${rico(m.corto)}</a>`).join(', ') + '.' : ''}</p><div class="sm-un">${us.map((u) => { const l = ex.l.filter((x) => x.m.unidad === u), k = l.filter((x) => x.ok).length; return `<div><span>${UN[u]}</span><i style="--k:${(100 * k) / l.length}%"></i><b>${k} de ${l.length}</b></div>`; }).join('')}</div><ol class="sm-l">${ex.l.map((x, i) => `<li><small>Pregunta ${i + 1}</small><p>${rico(x.q)}</p><p class="${x.ok ? 'bien' : 'mal'}"><b>${x.ok ? 'Correcta.' : x.t ? `Escribiste ${esc(x.t)}.` : 'Sin responder.'} Respuesta: ${rico(util(x.r, CALC.cifras(x)))} ${rico(x.un || '')}</b></p><p>${rico(x.e)}</p></li>`).join('')}</ol><p><button type="button" class="btn" id="sm-otro">Otro simulacro</button></p>`;
     cont.querySelector('#sm-otro').onclick = () => { inicio(); G.scrollTo(0, 0); }; G.scrollTo(0, 0);
   }
 })(typeof window !== 'undefined' ? window : globalThis);

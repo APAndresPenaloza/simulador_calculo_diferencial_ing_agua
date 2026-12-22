@@ -1,6 +1,6 @@
 # Simulador de cálculo diferencial para Ingeniería del Agua
 
-Laboratorio web interactivo en 3D. Cada módulo tiene controles, escena 3D, resultados, procedimiento con los números puestos, gráficas y retos con corrección. Incluye un derivador que explica cada regla y un simulacro de examen con nota sobre 5,0.
+Laboratorio web interactivo en 3D. Cada módulo tiene controles, escena 3D, resultados, procedimiento con los números puestos, gráficas y retos con corrección. Incluye un derivador que explica cada regla, una calculadora de límites con L'Hôpital paso a paso, el estudio completo de cualquier función y un simulacro de examen con nota sobre 5,0. Los retos y el simulacro tienen nivel básico y nivel de examen.
 
 **Abrir el simulador:** https://apandrespenaloza.github.io/simulador_calculo_diferencial_ing_agua/ (después de activar GitHub Pages)
 
@@ -10,6 +10,7 @@ Laboratorio web interactivo en 3D. Cada módulo tiene controles, escena 3D, resu
 |---|---|---|---|
 | 1 | 1 | Transformar una función | Con cuatro números se mueve, estira o voltea cualquier gráfica: lo de afuera cambia y; lo de adentro cambia x. |
 | 1 | 2 | Límite en un punto | El límite dice a qué valor se acerca la función, no cuánto vale en el punto: ahí puede haber un hueco. |
+| 1 | 2 | Definición formal de límite | Probar un límite es un reto: te dan una tolerancia ε para la altura y debes encontrar una distancia δ que la garantice. |
 | 1 | 2 | Asíntotas y límites al infinito | Lejos del origen solo mandan los términos de mayor grado; cerca de un cero del denominador, la función se dispara. |
 | 1 | 2 | Continuidad en un empalme | Dos tramos forman una función continua si llegan a la misma altura; para que además sea derivable, deben llegar con la misma inclinación. |
 | 2 | 3 | De la secante a la tangente | La derivada es la pendiente a la que llega la recta secante cuando sus dos puntos se juntan. |
@@ -18,9 +19,16 @@ Laboratorio web interactivo en 3D. Cada módulo tiene controles, escena 3D, resu
 | 2 | 4 | Derivación implícita | Aunque no se pueda despejar y, se deriva toda la ecuación tratando a y como una función de x. |
 | 3 | 5 | Razones de cambio relacionadas | Dos cantidades unidas por una ecuación cambian juntas: se deriva la ecuación respecto al tiempo y se despeja la rapidez que falta. |
 | 3 | 5 | Aproximación lineal y diferenciales | Cerca de un punto conocido, la recta tangente sirve como calculadora: dy se parece a Δy si dx es pequeño. |
+| 3 | 5 | Polinomios de Taylor | La tangente copia la altura y la pendiente. Taylor copia también la curvatura y las derivadas siguientes: así una calculadora obtiene sen x o eˣ. |
 | 3 | 5 | Regla de L’Hôpital | Cuando el numerador y el denominador llegan a cero a la vez, gana el que llega más rápido: se comparan sus derivadas. |
+| 3 | 5 | Límite de la función que escribas | Reconoce la forma indeterminada, llévala a 0/0 o ∞/∞ y deriva arriba y abajo hasta que deje de serlo. |
+| 3 | 5 | Bolzano, Rolle y valor medio | Un teorema solo promete algo si se cumplen sus hipótesis: primero se revisan y después se busca c. |
 | 3 | 6 | Máximos, mínimos y concavidad | La primera derivada dice si la función sube o baja; la segunda dice hacia dónde se curva. |
+| 3 | 6 | Estudio completo de una función | Con el dominio, los límites y las dos primeras derivadas se dibuja cualquier función sin tabla de valores. |
 | 3 | 6 | Optimización | Para encontrar lo mejor: escribe lo que quieres optimizar con una sola variable, deriva, iguala a cero y comprueba. |
+| 3 | 6 | Canal trapezoidal de máxima eficiencia | Con la misma excavación, el canal que lleva más agua es el que moja menos pared: se minimiza el perímetro mojado. |
+| 3 | 6 | Tubería parcialmente llena | Un alcantarillado circular lleva más agua cuando no está lleno del todo: el máximo aparece al 94 % de la altura. |
+| 3 | 6 | Oxígeno crítico en un río | Después de un vertimiento, el oxígeno baja, toca un mínimo y se recupera: ese mínimo está donde la derivada del déficit vale cero. |
 | 3 | 6 | Método de Newton | Para resolver f(x) = 0 cuando no se puede despejar: baja por la tangente hasta el eje, vuelve a la curva y repite. |
 
 La distribución por unidades es una propuesta. Para cambiarla, edita `grupo`, `unidad` y `orden` al comienzo de cada archivo de `js/modulos/`.
@@ -43,6 +51,8 @@ El motor (`js/calculo.js`) lee la función, la deriva con reglas exactas y arma 
 |---|---|
 | `js/proyecto.js` | Título, curso, autores |
 | `js/calculo.js` | Motor de cálculo simbólico |
+| `js/analisis.js` | Límites, raíces, asíntotas, extremos y Taylor |
+| `js/avanzados.js` | Problemas de nivel de examen, con comprobación |
 | `js/modulos/` | Un archivo por módulo |
 | `js/simulacro.js` | Simulacro de examen |
 | `js/verificacion.js` | Valores de referencia |

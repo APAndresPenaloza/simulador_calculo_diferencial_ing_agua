@@ -88,7 +88,7 @@
   // ------------------------------------------------------------ Derivada
   const TAB = {
     sen: (u) => fn('cos', u), cos: (u) => neg(fn('sen', u)), tan: (u) => pot(fn('sec', u), n(2)), sec: (u) => por(fn('sec', u), fn('tan', u)), csc: (u) => por(n(-1), fn('csc', u), fn('cot', u)), cot: (u) => neg(pot(fn('csc', u), n(2))),
-    arcsen: (u) => pot(mas(UNO, neg(pot(u, n(2)))), n(-1, 2)), arccos: (u) => neg(pot(mas(UNO, neg(pot(u, n(2)))), n(-1, 2))), arctan: (u) => pot(mas(pot(u, n(2)), UNO), n(-1)), ln: (u) => pot(u, n(-1)), log: (u) => pot(por(u, fn('ln', n(10))), n(-1)), abs: (u) => entre(u, fn('abs', u)),
+    arcsen: (u) => pot(mas(UNO, neg(pot(u, n(2)))), n(-1, 2)), arccos: (u) => neg(pot(mas(UNO, neg(pot(u, n(2)))), n(-1, 2))), arctan: (u) => pot(mas(pot(u, n(2)), UNO), n(-1)), ln: (u) => pot(u, n(-1)), log: (u) => pot(por(u, fn('ln', n(10))), n(-1)), abs: (u) => entre(fn('abs', u), u),
   };
   function der(a) {
     if (!tieneX(a)) return CERO;
@@ -128,7 +128,7 @@
   }
   const peso = (z) => (z.t === 'c' ? 0 : z.t === 'x' || (z.t === '^' && z.b.t === 'x') ? 1 : z.t === '+' || (z.t === '^' && z.b.t === '+') ? 2 : z.t === '^' && z.b.t === 'c' ? 3 : 4);
   // ------------------------------------------------------------ Explicación paso a paso
-  const FT = { sen: ['sen <i>u</i>', 'cos <i>u</i>'], cos: ['cos <i>u</i>', '−sen <i>u</i>'], tan: ['tan <i>u</i>', 'sec² <i>u</i>'], sec: ['sec <i>u</i>', 'sec <i>u</i>·tan <i>u</i>'], csc: ['csc <i>u</i>', '−csc <i>u</i>·cot <i>u</i>'], cot: ['cot <i>u</i>', '−csc² <i>u</i>'], arcsen: ['arcsen <i>u</i>', frac(1, '√(1 − <i>u</i>²)')], arccos: ['arccos <i>u</i>', '−' + frac(1, '√(1 − <i>u</i>²)')], arctan: ['arctan <i>u</i>', frac(1, '1 + <i>u</i>²')], ln: ['ln <i>u</i>', frac(1, '<i>u</i>')], log: ['log <i>u</i>', frac(1, '<i>u</i>·ln 10')], abs: ['|<i>u</i>|', frac('<i>u</i>', '|<i>u</i>|')] };
+  const FT = { sen: ['sen <i>u</i>', 'cos <i>u</i>'], cos: ['cos <i>u</i>', '−sen <i>u</i>'], tan: ['tan <i>u</i>', 'sec² <i>u</i>'], sec: ['sec <i>u</i>', 'sec <i>u</i>·tan <i>u</i>'], csc: ['csc <i>u</i>', '−csc <i>u</i>·cot <i>u</i>'], cot: ['cot <i>u</i>', '−csc² <i>u</i>'], arcsen: ['arcsen <i>u</i>', frac(1, '√(1 − <i>u</i>²)')], arccos: ['arccos <i>u</i>', '−' + frac(1, '√(1 − <i>u</i>²)')], arctan: ['arctan <i>u</i>', frac(1, '1 + <i>u</i>²')], ln: ['ln <i>u</i>', frac(1, '<i>u</i>')], log: ['log <i>u</i>', frac(1, '<i>u</i>·ln 10')], abs: ['|<i>u</i>|', frac('|<i>u</i>|', '<i>u</i>')] };
   function pasos(a) {
     const L = [], visto = new Set();
     const pon = (t, f, z) => { const s = `[${html(z)}]′ = <b>${html(der(z))}</b>`; if (!visto.has(s)) { visto.add(s); L.push({ t, f, s }); } };
@@ -163,5 +163,5 @@
   /** « + 3» o « − 3», para armar expresiones. */
   const sg = (x, c) => (x < 0 ? ` − ${N(-x, c)}` : ` + ${N(x, c)}`);
   const recta = (m, b) => { const a = Math.abs(m) < 1e-9 ? '' : `${Math.abs(m - 1) < 1e-9 ? '' : Math.abs(m + 1) < 1e-9 ? '−' : N(m)}<i>x</i>`; return a ? a + (Math.abs(b) < 1e-9 ? '' : sg(b)) : N(b); };
-  CALC.motor = { leer, val, der, html, pasos, muestra, ventana, N, par, sg, recta, frac };
+  CALC.motor = { divide: entre, por, mas, pot, fn, leer, val, der, html, pasos, muestra, ventana, N, par, sg, recta, frac };
 })(typeof window !== 'undefined' ? window : globalThis);

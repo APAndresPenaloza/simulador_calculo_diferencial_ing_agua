@@ -6,7 +6,9 @@
   CALC.MODULOS = [];
   // «1x» se escribe «x» en los enunciados que salen al azar.
   const sin1 = (t) => String(t).replace(/(?<![\d.,])1(?=[xt](?![a-z])|√)/g, '').replace(/(?<![\d.,])1·(?=cos|sen|e[ˣ<])/g, '');
-  CALC.modulo = (m) => { if (m.reto) { const f = m.reto; m.reto = (z) => { const x = f(z); return { ...x, q: sin1(x.q), e: sin1(x.e) }; }; } CALC.MODULOS = CALC.MODULOS.filter((x) => x.id !== m.id).concat([m]); (m.casos || []).forEach((c) => CALC.CASOS.push({ grupo: 'modulo', ...c })); };
+  CALC.cifras = (x) => (x.tol && x.tol < 0.002 ? 6 : 4); // tantas como pide la tolerancia
+  CALC.pulir = (x) => ({ ...x, q: sin1(x.q), e: sin1(x.e) });
+  CALC.modulo = (m) => { if (m.reto) { const f = m.reto; m.reto = (z) => CALC.pulir(f(z)); } CALC.MODULOS = CALC.MODULOS.filter((x) => x.id !== m.id).concat([m]); (m.casos || []).forEach((c) => CALC.CASOS.push({ grupo: 'modulo', ...c })); };
   if (typeof document === 'undefined') return; // en node solo se registran los módulos
   const $ = (id) => document.getElementById(id), CLAVE = 'calc-lab-1' + location.pathname.replace(/index\.html$/, ''); // aparte por página: dos laboratorios en el mismo sitio no se mezclan
   const GRUPOS = [['s1', 'Seguimiento 1'], ['s2', 'Seguimiento 2'], ['s3', 'Seguimiento 3']];
@@ -79,7 +81,7 @@
     $('panel').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b || !M.panel) return; const k = b.dataset.p, v = b.dataset.v, n = M.panel.al(k, v, p, r); if (n) Object.assign(p, n); calcular(); const x = document.querySelector(`#panel [data-p="${k}"][data-v="${v}"]`); if (x) x.focus(); });
     $('panel').addEventListener('change', (e) => { const i = e.target.closest('input[data-p], select[data-p]'); if (!i || !M.panel) return; const k = i.dataset.p, n = M.panel.al(k, i.value, p, r); if (n) Object.assign(p, n); calcular(); });
     $('acciones').onclick = (e) => { const b = e.target.closest('button'); if (b) ({ copiar, enlace, csv, imprimir: () => G.print(), reiniciar: () => { p = limpio(M, null); pintarControles(); calcular(true); } }[b.dataset.a])(); };
-    $('reto').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'otro') nuevoReto(); else calificar(); });
+    $('reto').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'nivel') { guardado.nivel = b.dataset.nivel; guardar(); nuevoReto(); $('reto').querySelector('[aria-pressed="true"]').focus(); } else if (b.dataset.a === 'otro') nuevoReto(); else calificar(); });
     $('reto').addEventListener('submit', (e) => { e.preventDefault(); calificar(); });
   }
   const cambio = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; calcular(); }); };
@@ -108,12 +110,12 @@
   // ---------------------------------------------------------------- Retos
   const azar = () => { const z = { ent: (a, b) => Math.floor(a + Math.random() * (b - a + 1)), paso: (a, b, k) => Number((a + k * Math.floor(Math.random() * (Math.round((b - a) / k) + 1))).toFixed(6)), de: (l) => l[Math.floor(Math.random() * l.length)] }; return z; };
   function nuevoReto() {
-    retoAct = M.reto(azar()); $('reto').innerHTML = `<h2>Reto</h2><p>${rico(retoAct.q)}</p><form class="resp"><label class="oculto" for="resp">Tu respuesta</label><input type="text" id="resp" inputmode="decimal" placeholder="Tu respuesta" autocomplete="off"><span>${rico(retoAct.un || '')}</span><button type="submit" class="btn" data-a="ver">Comprobar</button><button type="button" class="btn sec" data-a="otro">Otro reto</button></form><div id="veredicto" role="status"></div>`;
+    const dos = CALC.BASICOS.includes(M.id), nv = guardado.nivel || 'av'; retoAct = CALC.retoDe(M, nv, azar()); $('reto').innerHTML = `<h2>Reto</h2>${dos ? `<div class="nivel" role="group" aria-label="Nivel del reto">${[['bas', 'Básico'], ['av', 'De examen']].map(([k, t]) => `<button type="button" data-a="nivel" data-nivel="${k}" aria-pressed="${k === nv}">${t}</button>`).join('')}</div>` : ''}<p>${rico(retoAct.q)}</p><form class="resp"><label class="oculto" for="resp">Tu respuesta</label><input type="text" id="resp" inputmode="decimal" placeholder="Tu respuesta" autocomplete="off"><span>${rico(retoAct.un || '')}</span><button type="submit" class="btn" data-a="ver">Comprobar</button><button type="button" class="btn sec" data-a="otro">Otro reto</button></form><div id="veredicto" role="status"></div>`;
   }
   function calificar() {
     const v = F.lecturas($('resp').value), x = retoAct; if (!v.length) { $('veredicto').innerHTML = '<p>Escribe un número, por ejemplo 0,25 o 1,5e-4.</p>'; return; }
     const ok = v.some((n) => Math.abs(n - x.r) <= Math.max(x.abs || 0, (x.tol ?? 0.02) * Math.abs(x.r)) + 1e-9);
-    $('veredicto').innerHTML = `<p class="${ok ? 'bien' : 'mal'}"><b>${ok ? 'Correcto.' : `No coincide. La respuesta es ${rico(util(x.r, 4))} ${rico(x.un || '')}.`}</b></p><p>${rico(x.e)}</p>`;
+    $('veredicto').innerHTML = `<p class="${ok ? 'bien' : 'mal'}"><b>${ok ? 'Correcto.' : `No coincide. La respuesta es ${rico(util(x.r, CALC.cifras(x)))} ${rico(x.un || '')}.`}</b></p><p>${rico(x.e)}</p>`;
   }
 
   // ---------------------------------------------------------------- Copiar, CSV, enlace, informe
