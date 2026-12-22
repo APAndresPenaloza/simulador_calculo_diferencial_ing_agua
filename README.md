@@ -9,6 +9,9 @@ Laboratorio web interactivo en 3D. Cada módulo tiene controles, escena 3D, resu
 | Seguimiento | Unidad | Módulo | Idea central |
 |---|---|---|---|
 | 1 | 1 | Transformar una función | Con cuatro números se mueve, estira o voltea cualquier gráfica: lo de afuera cambia y; lo de adentro cambia x. |
+| 1 | 1 | Secciones cónicas: los cortes del cono | Circunferencia, elipse, parábola e hipérbola son la misma idea: un cono doble cortado por un plano. Solo cambia la inclinación. |
+| 1 | 1 | Circunferencia, parábola, elipse e hipérbola | Cada cónica se define por distancias: a un centro, a un foco y una recta, o a dos focos. De ahí salen su ecuación y todos sus elementos. |
+| 1 | 1 | Ecuación general de segundo grado | Cualquier cónica cabe en Ax² + Bxy + Cy² + Dx + Ey + F = 0. El signo de B² − 4AC dice cuál es, aunque esté girada. |
 | 1 | 2 | Límite en un punto | El límite dice a qué valor se acerca la función, no cuánto vale en el punto: ahí puede haber un hueco. |
 | 1 | 2 | Definición formal de límite | Probar un límite es un reto: te dan una tolerancia ε para la altura y debes encontrar una distancia δ que la garantice. |
 | 1 | 2 | Asíntotas y límites al infinito | Lejos del origen solo mandan los términos de mayor grado; cerca de un cero del denominador, la función se dispara. |
@@ -52,6 +55,7 @@ El motor (`js/calculo.js`) lee la función, la deriva con reglas exactas y arma 
 | `js/proyecto.js` | Título, curso, autores |
 | `js/calculo.js` | Motor de cálculo simbólico |
 | `js/analisis.js` | Límites, raíces, asíntotas, extremos y Taylor |
+| `js/conicas.js` | Elementos y clasificación de las cónicas |
 | `js/avanzados.js` | Problemas de nivel de examen, con comprobación |
 | `js/modulos/` | Un archivo por módulo |
 | `js/simulacro.js` | Simulacro de examen |

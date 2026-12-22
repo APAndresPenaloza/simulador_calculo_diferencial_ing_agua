@@ -5,7 +5,7 @@
   const CALC = (G.CALC = G.CALC || {}), F = CALC.formato, { rico, esc, util, num } = F;
   CALC.MODULOS = [];
   // «1x» se escribe «x» en los enunciados que salen al azar.
-  const sin1 = (t) => String(t).replace(/(?<![\d.,])1(?=[xt](?![a-z])|√)/g, '').replace(/(?<![\d.,])1·(?=cos|sen|e[ˣ<])/g, '');
+  const sin1 = (t) => String(t).replace(/(?<![\d.,])1(?=[xytuv](?![a-z])|√)/g, '').replace(/(?<![\d.,])1·(?=cos|sen|e[ˣ<])/g, '');
   CALC.cifras = (x) => (x.tol && x.tol < 0.002 ? 6 : 4); // tantas como pide la tolerancia
   CALC.pulir = (x) => ({ ...x, q: sin1(x.q), e: sin1(x.e) });
   CALC.modulo = (m) => { if (m.reto) { const f = m.reto; m.reto = (z) => CALC.pulir(f(z)); } CALC.MODULOS = CALC.MODULOS.filter((x) => x.id !== m.id).concat([m]); (m.casos || []).forEach((c) => CALC.CASOS.push({ grupo: 'modulo', ...c })); };

@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const CALC = (G.CALC = G.CALC || {}), F = CALC.formato, { rico, esc, num, util } = F, S = (CALC.simulacro = {});
-  const UN = { U1: 'Funciones', U2: 'Límites y continuidad', U3: 'La derivada', U4: 'Cadena e implícita', U5: 'Aplicaciones de la derivada', U6: 'Extremos y optimización' };
+  const UN = { U1: 'Funciones y cónicas', U2: 'Límites y continuidad', U3: 'La derivada', U4: 'Cadena e implícita', U5: 'Aplicaciones de la derivada', U6: 'Extremos y optimización' };
   const SEG = [['s1', 'Seguimiento 1 (unidades 1 y 2)'], ['s2', 'Seguimiento 2 (unidades 3 y 4)'], ['s3', 'Seguimiento 3 (unidades 5 y 6)'], ['todo', 'Todo el curso']];
   S.UNIDADES = UN; let ex = null, cont = null, z = null, reloj = 0;
   /** Reparte las preguntas entre los módulos del seguimiento sin repetir enunciado. */
