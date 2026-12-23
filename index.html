@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Simulador de cálculo diferencial</title>
-<meta name="claude:search" content="Laboratorio virtual 3D de cálculo diferencial en español. Cada módulo tiene controles deslizantes, una escena 3D, resultados, procedimiento con los números puestos, gráficas y retos corregidos. Trae un derivador paso a paso y un simulacro de examen con nota. Simulador interactivo, calculadora de derivadas, límites y optimización.">
+<meta name="claude:search" content="Laboratorio virtual 3D de cálculo diferencial en español. Cada módulo tiene controles deslizantes, una escena 3D, resultados, procedimiento con los números puestos, gráficas y retos corregidos. Trae un cuaderno con editor de ecuaciones que revisa el procedimiento línea por línea, un derivador paso a paso y un simulacro de examen. Simulador interactivo, calculadora de derivadas, límites y optimización.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Simulador interactivo en 3D de cálculo diferencial: funciones, secciones cónicas (circunferencia, parábola, elipse e hipérbola), límites, continuidad, derivada, regla de la cadena, derivación implícita, razones de cambio, extremos, optimización, método de Newton, polinomios de Taylor, teorema del valor medio, estudio completo de funciones, canales y tuberías con Manning y oxígeno crítico en ríos.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232A1F4F'/%3E%3Cpath d='M4 25C12 25 13 8 28 7' fill='none' stroke='%23FFC94D' stroke-width='3'/%3E%3Cpath d='M7 27L25 5' stroke='%23FF6FA6' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/cuaderno.css">
 </head>
 <body>
 <a class="saltar" href="#ficha" id="saltar">Ir a los controles</a>
@@ -56,6 +57,7 @@
         <section id="reto"></section>
       </div>
     </article>
+    <article id="cuaderno" hidden></article>
     <article id="simulacro" hidden></article>
     <article id="verificacion" hidden></article>
     <footer id="pie"></footer>
@@ -64,11 +66,14 @@
 <div id="informe" aria-hidden="true"></div>
 <p class="aviso" id="aviso" role="status" hidden></p>
 <script src="lib/three.min.js"></script>
+<script src="lib/mathlive/mathlive.min.js"></script>
 <script src="js/proyecto.js"></script>
 <script src="js/formato.js"></script>
 <script src="js/calculo.js"></script>
 <script src="js/analisis.js"></script>
 <script src="js/conicas.js"></script>
+<script src="js/revisor.js"></script>
+<script src="js/cuaderno.js"></script>
 <script src="js/verificacion.js"></script>
 <script src="js/graficas.js"></script>
 <script src="js/escena3d.js"></script>

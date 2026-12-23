@@ -1,7 +1,7 @@
 // node --test pruebas/motor.test.js   ·   Comprueba el motor contra valores de referencia y recorre los módulos con valores al azar.
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const js = path.join(__dirname, '..', 'js');
-['formato', 'calculo', 'analisis', 'conicas', 'escena3d', 'pizarra', 'simulacro', 'verificacion', 'app'].forEach((f) => require(path.join(js, f + '.js')));
+['formato', 'calculo', 'analisis', 'conicas', 'revisor', 'cuaderno', 'escena3d', 'pizarra', 'simulacro', 'verificacion', 'app'].forEach((f) => require(path.join(js, f + '.js')));
 fs.readdirSync(path.join(js, 'modulos')).filter((f) => f.endsWith('.js')).sort().forEach((f) => require(path.join(js, 'modulos', f)));
 require(path.join(js, 'avanzados.js'));
 const { CALC } = globalThis, Q = CALC.motor, F = CALC.formato;
@@ -37,3 +37,34 @@ test('cónicas: clasificar deshace general() y los puntos cumplen la ecuación',
 test('límites de referencia', () => { const L = CALC.analisis.limite, I = Infinity; for (const [s, c, r] of [['(tan(x)-x)/x^3', 0, 1 / 3], ['x^x', 0, 1], ['raiz(x^2+4x)-x', I, 2], ['raiz(4x^2+1)/(3x)', -I, -2 / 3], ['1/(x-2)^2', 2, I], ['1/(x-2)', 2, undefined], ['e^(1/x)', 0, undefined], ['sen(x)', I, null], ['x-ln(x)', I, I], ['((x+1)/(x-1))^x', I, Math.exp(2)], ['x^2/e^x', I, 0]]) { const v = L(Q.leer(s), c).L; assert.ok(typeof r === 'number' && Number.isFinite(r) ? Math.abs(v - r) < 1e-7 : Object.is(v, r), `${s} en ${c}: ${v}`); } });
 test('el lector de funciones avisa con claridad', () => { for (const s of ['', 'x+', '(x', 'x)', 'foo(x)', '3/0', '2y', 'sen', '^2', '|x']) assert.throws(() => Q.leer(s), (e) => /[a-záéíóú]{3}/.test(e.message) && !/is not|Cannot/.test(e.message), s); });
 test('derivada exacta frente a derivada numérica', () => { for (const s of ['x^2*sen(x)', '(x+1)/(x^2+4)', 'e^(-x)*cos(2x)', 'ln(x^2+1)', 'raiz(x+3)', 'tan(x/3)', 'x^x', '2^x', 'arctan(x)', 'log(x+1)', '|x|*x']) { const a = Q.leer(s), d = Q.der(a); for (let i = 0; i < 30; i++) { const x = 0.2 + azar() * 2, h = 1e-5, n = (Q.val(a, x + h) - Q.val(a, x - h)) / (2 * h); assert.ok(Math.abs(n - Q.val(d, x)) < 1e-5 * Math.max(1, Math.abs(n)), `${s} en ${x}`); } } });
+
+// ------------------------------------------------------------ Revisor de procedimientos
+const LINEAS = [
+['derivar',{f:'x^2\\sin(x)'},[['2x\\cos(x)','mal',/producto no es/],['2x\\sin(x)+x^2\\cos(x)','ok'],["f'(x)=x(2\\sin x+x\\cos x)",'ok'],['2x\\sin x','mal',/falta un término/],['2x\\operatorname{sen}(x)-x^2\\cos(x)','mal',/suman|signo/],['\\frac{d}{dx}(x^2)\\sin x+x^2\\frac{d}{dx}(\\sin x)','ok',/Falta/],['(x^2)\'\\sin(x)+x^2(\\sin x)\'','ok',/Falta/]]],
+['derivar',{f:'(2x-1)^5'},[['5(2x-1)^4','mal',/adentro/],['10(2x-1)^4','ok'],['5(2x-1)^4\\cdot2','ok'],['10(2x-1)^5','mal'],['10\\left(2x-1\\right)^{4}+1','mal']]],
+['derivar',{f:'\\frac{x^2+1}{x-3}'},[['\\frac{2x}{1}','mal',/cociente de las/],['\\frac{2x(x-3)-(x^2+1)}{(x-3)^2}','ok'],['\\frac{(x^2+1)-2x(x-3)}{(x-3)^2}','mal',/orden|signo/],['\\frac{2x(x-3)-(x^2+1)}{x-3}','mal',/cuadrado/],['\\frac{x^2-6x-1}{x^2-6x+9}','ok'],['\\frac{x^2-6x+1}{(x-3)^2}','mal',/línea anterior|Por ejemplo/]]],
+['derivar',{f:'3x^4-5x^2+7x-2'},[['12x^3-10x+7-2','mal',/número solo/],['12x^3-10x-7','mal',/sin x/],['12x^3-10x+7','ok'],['12x^4-10x+7','mal',/bajar/],['24x^3-20x+14','mal',/2 veces/],['3x^4-5x^2+7x-2','mal',/Copiaste/]]],
+['derivar',{f:'e^{x^2}'},[['2xe^{x^2}','ok'],['e^{x^2}','mal'],['x^2e^{x^2-1}','mal',/potencia/],['e^{2x}','mal']]],
+['derivar',{f:'\\cos(3x)'},[['3\\sin(3x)','mal',/signo/],['-\\sin(3x)','mal',/adentro/],['-3\\sin3x','ok'],['u=3x','nota'],["u'=3",'ok'],["-\\sin(u)\\cdot u'",'ok']]],
+['derivar',{f:'\\sqrt{x}'},[['\\frac{1}{2\\sqrt{x}}','ok'],['\\frac12x^{-\\frac12}','ok'],['\\frac{1}{\\sqrt x}','mal'],['0{,}5x^{-0{,}5}','ok']]],
+['derivar',{f:'x^3',orden:2},[['3x^2','ok',/orden 1/],['6x','ok'],["f''(x)=6x",'ok']]],
+['derivar',{f:'\\ln(x^2+1)'},[['\\frac{1}{x^2+1}','mal',/adentro/],['\\frac{2x}{x^2+1}','ok'],['\\frac{1}{2x}','mal']]],
+['limite',{f:'\\frac{x^2-4}{x-2}',c:'2'},[['\\frac{0}{0}','nota',/indeterminada/],['\\lim_{x\\to2}\\frac{(x-2)(x+2)}{x-2}','ok'],['\\lim_{x\\to 2}(x+2)','ok'],['x+2','ok',/lím/],['4','ok'],['0','mal'],['\\lim_{x\\to3}(x+2)','mal',/otro valor/],['\\lim_{x\\to2}(x-2)','mal'],['\\lim_{x\\to2}\\frac{2x}{1}=4','ok']]],
+['limite',{f:'\\frac{\\sin(3x)}{2x}',c:'0'},[['\\lim_{x\\to0}\\frac{3\\cos(3x)}{2}','ok',/Hôpital/],['\\frac32','ok'],['\\frac23','mal',/invertido/],['\\lim_{x\\to0}\\frac{3\\cos(3x)2x-2\\sin(3x)}{4x^2}','mal']]],
+['limite',{f:'\\frac{x+1}{x+2}',c:'0'},[['\\lim_{x\\to0}\\frac11','mal'],['\\frac12','ok']]],
+['limite',{f:'\\frac{1}{x-2}',c:'2'},[['\\text{no existe}','ok'],['\\infty','mal',/laterales/]]],
+['limite',{f:'\\frac{3x^2-1}{2x^2+x}',c:'\\infty'},[['\\frac{\\infty}{\\infty}','nota'],['\\lim_{x\\to\\infty}\\frac{3-\\frac{1}{x^2}}{2+\\frac1x}','ok'],['1{,}5','ok'],['\\infty','mal']]],
+['ecuacion',{f:'x^3=4x'},[['x^2=4','mal',/perdió/],['x^3-4x=0','ok'],['x(x-2)(x+2)=0','ok'],['x=0,x=\\pm2','ok'],['x=2','mal',/faltan 2/],['x=3','mal',/no cumple/],['x=0\\lor x=2\\lor x=-2','ok']]],
+['ecuacion',{f:'x^2-2=0'},[['x^2=2','ok'],['x=\\pm\\sqrt2','ok'],['x=\\pm1{,}41','ok'],['x=\\sqrt{2}','mal',/falta una/]]],
+['ecuacion',{f:'\\frac{1}{x}+\\frac{1}{x-1}=2'},[['x-1+x=2x(x-1)','ok'],['2x^2-4x+1=0','ok']]],
+['estudio',{f:'x^3-3x^2+2'},[["f'(x)=3x^2-6x",'ok'],["f'(x)=0",'ok'],['3x(x-2)=0','ok'],['x=0,x=2','ok',/críticos/],['x=2','ok',/falta/],["f''(x)=6x-6",'ok'],["f''(2)=6",'ok'],["f''(2)=7",'mal'],['f(2)=-2','ok'],['x=1','ok',/inflexi/],['y=-3x+3','ok',/tangente a la función en x = 1/],['y=2x+2','mal'],['x=5','mal'],['y+3=9(x+1)','mal'],['y+2=9(x+1)','ok']]],
+['implicita',{f:'x^2+y^2=25'},[["2x+2yy'=0",'ok'],['2x+2y=0','mal',/y′/],["y'=-\\frac{x}{y}",'ok'],["y'=\\frac xy",'mal',/signo/],["\\frac{dy}{dx}=-\\frac{y}{x}",'mal',/invertida|recíproco/],["\\frac{d}{dx}(x^2)+\\frac{d}{dx}(y^2)=0",'ok',/Falta/],["2yy'=-2x",'ok']]],
+['implicita',{f:'x^2+xy+y^2=7'},[["2x+y+xy'+2yy'=0",'ok'],["2x+y'+2yy'=0",'mal'],["y'(x+2y)=-2x-y",'ok'],["y'=-\\frac{2x+y}{x+2y}",'ok']]],
+['igual',{f:'(x+3)^2'},[['x^2+9','mal',/suma/],['x^2+6x+9','ok'],['(x+3)(x+3)','ok']]],
+['igual',{f:'\\frac{x^2-1}{x-1}'},[['x+1','ok'],['x-1','mal']]],
+['igual',{f:'2-(x-3)'},[['2-x-3','mal',/paréntesis|signo/],['5-x','ok']]],
+['igual',{f:'\\sin^2x+\\cos^2x'},[['1','ok']]],
+];
+test('el revisor juzga bien cada línea y nombra el error', () => { for (const [tipo, en, L] of LINEAS) L.forEach(([s, e, re], i) => { const u = L.slice(0, i).filter((q) => /^u/.test(q[0])).map((q) => q[0]), r = CALC.revisor.revisar(tipo, en, [...u, s]), q = r.error ? { e: 'error', t: r.error } : r.res[r.res.length - 1]; assert.equal(q.e, e, `${tipo} ${en.f} | ${s} → ${q.t}`); if (re) assert.match(q.t, re); }); });
+test('ejercicios del cuaderno: se leen, y la solución del motor se acepta', () => { const C = CALC.cuaderno, R = CALC.revisor, M = Q; for (const tipo in C.EJ) for (const v in C.EJ[tipo]) for (let i = 0; i < 60; i++) { const en = C.arma(tipo, C.EJ[tipo][v](z)), r = R.revisar(tipo, en, []); assert.ok(!r.error, `${tipo} ${v} ${en.f}: ${r.error}`); for (const p of R.pistas(tipo, en)) assert.ok(!sucio.test(p), `${en.f}: ${p}`); const S = r.S, l = tipo === 'derivar' ? R.tex(S.G) : tipo === 'implicita' ? "y'=" + R.tex(M.divide(M.por(M.n(-1), S.Fx), S.Fy)) : tipo === 'estudio' ? "f'(x)=" + R.tex(S.D[1]) : tipo === 'ecuacion' ? (assert.ok(S.s.length, en.f), S.s.map((x) => `x=${x}`).join('\\lor ')) : tipo === 'limite' ? (assert.equal(typeof S.L, 'number', en.f), Math.abs(S.L) === Infinity ? '\\infty' : S.L.toFixed(9)) : R.tex(S.f), q = R.revisar(tipo, en, [l]).res[0]; assert.equal(q.e, 'ok', `${tipo} ${en.f} | ${l} → ${q.t}`); } });
+test('del módulo al cuaderno', () => { for (const id in CALC.cuaderno.DES) { const m = CALC.MODULOS.find((x) => x.id === id); assert.ok(m, id); for (const e of [{}, ...m.escenarios.map((x) => x[1])]) { const p = { ...Object.fromEntries(m.controles.map((c) => [c.id, c.ini])), ...e }, [tipo, q] = CALC.cuaderno.DES[id](p), en = q.tex ? { f: q.tex } : CALC.cuaderno.arma(tipo, q), r = CALC.revisor.revisar(tipo, en, []); assert.ok(!r.error || id === 'general' || id === 'newton', `${id} ${JSON.stringify(en)}: ${r.error}`); } } });

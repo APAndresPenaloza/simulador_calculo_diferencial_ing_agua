@@ -7,6 +7,7 @@
   // «1x» se escribe «x» en los enunciados que salen al azar.
   const sin1 = (t) => String(t).replace(/(?<![\d.,])1(?=[xytuv](?![a-z])|√)/g, '').replace(/(?<![\d.,])1·(?=cos|sen|e[ˣ<])/g, '');
   CALC.cifras = (x) => (x.tol && x.tol < 0.002 ? 6 : 4); // tantas como pide la tolerancia
+  CALC.respuesta = (t) => { const l = F.lecturas(t); if (l.length) return l; const v = CALC.revisor.valor(t); return Number.isFinite(v) ? [v] : []; }; // acepta 3/4, raiz(2), 2pi
   CALC.pulir = (x) => ({ ...x, q: sin1(x.q), e: sin1(x.e) });
   CALC.modulo = (m) => { if (m.reto) { const f = m.reto; m.reto = (z) => CALC.pulir(f(z)); } CALC.MODULOS = CALC.MODULOS.filter((x) => x.id !== m.id).concat([m]); (m.casos || []).forEach((c) => CALC.CASOS.push({ grupo: 'modulo', ...c })); };
   if (typeof document === 'undefined') return; // en node solo se registran los módulos
@@ -24,25 +25,26 @@
     const P = CALC.PROYECTO || {}; CALC.MODULOS.sort((a, b) => a.orden - b.orden);
     document.title = P.titulo; $('marca').textContent = $('marca-movil').textContent = P.titulo; $('curso').textContent = [P.curso, P.institucion].filter(Boolean).join(', ');
     const grupos = GRUPOS.map(([g, t]) => [t, CALC.MODULOS.filter((m) => m.grupo === g)]).filter((x) => x[1].length);
-    $('lista').innerHTML = grupos.map(([t, ms]) => `<h2>${t}</h2><ul>${ms.map((m) => `<li><a href="#${m.id}" data-id="${m.id}"><span>${m.unidad || ''}</span>${rico(m.corto)}</a></li>`).join('')}</ul>`).join('') + '<ul class="extra"><li><a href="#simulacro" data-id="simulacro"><span></span>Simulacro de examen</a></li><li><a href="#verificacion" data-id="verificacion"><span></span>Verificación</a></li></ul>';
-    $('elegir').innerHTML = grupos.map(([t, ms]) => `<optgroup label="${t}">${ms.map((m) => `<option value="${m.id}">${m.unidad ? m.unidad + '. ' : ''}${esc(F.plano(m.corto))}</option>`).join('')}</optgroup>`).join('') + '<option value="simulacro">Simulacro de examen</option><option value="verificacion">Verificación del motor</option>';
+    $('lista').innerHTML = grupos.map(([t, ms]) => `<h2>${t}</h2><ul>${ms.map((m) => `<li><a href="#${m.id}" data-id="${m.id}"><span>${m.unidad || ''}</span>${rico(m.corto)}</a></li>`).join('')}</ul>`).join('') + '<ul class="extra"><li><a href="#cuaderno" data-id="cuaderno"><span></span>Cuaderno: revisar mis pasos</a></li><li><a href="#simulacro" data-id="simulacro"><span></span>Simulacro de examen</a></li><li><a href="#verificacion" data-id="verificacion"><span></span>Verificación</a></li></ul>';
+    $('elegir').innerHTML = grupos.map(([t, ms]) => `<optgroup label="${t}">${ms.map((m) => `<option value="${m.id}">${m.unidad ? m.unidad + '. ' : ''}${esc(F.plano(m.corto))}</option>`).join('')}</optgroup>`).join('') + '<option value="cuaderno">Cuaderno: revisar mis pasos</option><option value="simulacro">Simulacro de examen</option><option value="verificacion">Verificación del motor</option>';
     $('elegir').onchange = (e) => { location.hash = e.target.value; };
     $('saltar').onclick = (e) => { e.preventDefault(); $('ficha').focus(); };
     hay3d = CALC.tres.iniciar($('escena')); $('sin3d').hidden = hay3d;
     document.querySelectorAll('[data-cam]').forEach((b) => { b.onclick = () => ({ mas: () => CALC.tres.acercar(0.85), menos: () => CALC.tres.acercar(1.18), centro: CALC.tres.centrar }[b.dataset.cam]()); });
-    eventos(); pie(P); G.addEventListener('hashchange', ruta); G.addEventListener('beforeprint', armarInforme); ruta();
+    eventos(); CALC.cuaderno.eventos($('cuaderno')); pie(P); G.addEventListener('hashchange', ruta); G.addEventListener('beforeprint', armarInforme); ruta();
   };
   function ruta() {
     const [id, ...kv] = decodeURIComponent(location.hash.slice(1)).split(';'), q = kv.length ? Object.fromEntries(kv.map((x) => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; })) : null;
     if (id === 'verificacion') return verificacion();
+    if (id === 'cuaderno') { otra('cuaderno'); CALC.cuaderno.abrir($('cuaderno'), azar()); return; }
     if (id === 'simulacro') { otra('simulacro'); CALC.simulacro.abrir($('simulacro'), azar()); return; }
     const m = CALC.MODULOS.find((x) => x.id === id) || CALC.MODULOS.find((x) => x.id === (guardado.id || (CALC.PROYECTO || {}).inicio)) || CALC.MODULOS[0];
     if (m) mostrar(m, q);
   }
   const marcar = (id) => { document.querySelectorAll('#lista a').forEach((a) => (a.dataset.id === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); $('elegir').value = id; };
-  const otra = (id) => { marcar(id); ['modulo', 'verificacion', 'simulacro'].forEach((x) => { $(x).hidden = x !== id; }); G.scrollTo(0, 0); };
+  const otra = (id) => { marcar(id); ['modulo', 'verificacion', 'simulacro', 'cuaderno'].forEach((x) => { $(x).hidden = x !== id; }); G.scrollTo(0, 0); };
   function mostrar(m, q) {
-    const otro = M !== m; M = m; p = limpio(m, q || (guardado.p || {})[m.id]); marcar(m.id); $('verificacion').hidden = $('simulacro').hidden = true; $('modulo').hidden = false; document.body.classList.toggle('sin-escena', !hay3d || !m.escena);
+    const otro = M !== m; M = m; p = limpio(m, q || (guardado.p || {})[m.id]); marcar(m.id); $('verificacion').hidden = $('simulacro').hidden = $('cuaderno').hidden = true; $('modulo').hidden = false; document.body.classList.toggle('sin-escena', !hay3d || !m.escena);
     $('unidad').textContent = m.unidad ? `Unidad ${m.unidad.replace('U', '')}` : ''; $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
     $('casos').innerHTML = (m.escenarios || []).map(([n], i) => `<button type="button" data-caso="${i}">${rico(n)}</button>`).join('');
     $('ojo').innerHTML = m.ojo ? `<h2>Error común</h2><p>${rico(m.ojo)}</p>` : ''; retoAct = null; $('reto').innerHTML = '';
@@ -82,6 +84,7 @@
     $('panel').addEventListener('change', (e) => { const i = e.target.closest('input[data-p], select[data-p]'); if (!i || !M.panel) return; const k = i.dataset.p, n = M.panel.al(k, i.value, p, r); if (n) Object.assign(p, n); calcular(); });
     $('acciones').onclick = (e) => { const b = e.target.closest('button'); if (b) ({ copiar, enlace, csv, imprimir: () => G.print(), reiniciar: () => { p = limpio(M, null); pintarControles(); calcular(true); } }[b.dataset.a])(); };
     $('reto').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'nivel') { guardado.nivel = b.dataset.nivel; guardar(); nuevoReto(); $('reto').querySelector('[aria-pressed="true"]').focus(); } else if (b.dataset.a === 'otro') nuevoReto(); else calificar(); });
+    $('modelo').addEventListener('click', (e) => { if (e.target.closest('[data-a="cuaderno"]')) { CALC.cuaderno.desde(M.id, p); location.hash = 'cuaderno'; } });
     $('reto').addEventListener('submit', (e) => { e.preventDefault(); calificar(); });
   }
   const cambio = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; calcular(); }); };
@@ -96,7 +99,7 @@
     const rv = M.revision ? M.revision(r, p) : [];
     $('revision').innerHTML = rv.length ? `<h2>Revisión</h2><ul class="rev">${rv.map((x) => `<li class="${x.ok === null ? 'nd' : x.ok ? 'ok' : 'mal'}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${x.ok === null ? 'M5 10h10' : x.ok ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'}"/></svg><span><b class="oculto">${x.ok === null ? 'Dato' : x.ok ? 'Cumple' : 'No cumple'}: </b>${rico(x.t)}${x.f ? `<small>${rico(x.f)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
     $('viendo').innerHTML = rico(M.viendo(r, p));
-    $('modelo').innerHTML = `<h2>Procedimiento</h2>` + M.modelo(r, p).map((x) => `<div class="ec"><h3>${rico(x.t)}</h3><div class="gen">${flecha(rico(x.f))}</div>${x.s ? `<div class="sus">${flecha(rico(x.s))}</div>` : ''}</div>`).join('');
+    $('modelo').innerHTML = `<h2>Procedimiento</h2>${CALC.cuaderno.DES[M.id] ? '<button type="button" class="btn-pan" data-a="cuaderno">Hacerlo yo y revisar mis pasos</button>' : ''}` + M.modelo(r, p).map((x) => `<div class="ec"><h3>${rico(x.t)}</h3><div class="gen">${flecha(rico(x.f))}</div>${x.s ? `<div class="sus">${flecha(rico(x.s))}</div>` : ''}</div>`).join('');
     const g = M.grafica ? [].concat(M.grafica(r, p)).filter(Boolean) : []; spec = g;
     if ($('graficas').children.length !== g.length) $('graficas').innerHTML = g.map(() => '<figure><figcaption></figcaption><div class="gr"></div><details><summary>Ver datos</summary><div class="tabla"></div></details></figure>').join('');
     g.forEach((s, i) => { const f = $('graficas').children[i]; f.querySelector('figcaption').innerHTML = rico(s.titulo); CALC.grafica(f.querySelector('.gr'), s); const d = f.querySelector('details'); const t = () => { if (d.open) d.querySelector('.tabla').innerHTML = tabla(CALC.grafica.tabla(spec[i])); }; d.ontoggle = t; t(); });
@@ -110,10 +113,10 @@
   // ---------------------------------------------------------------- Retos
   const azar = () => { const z = { ent: (a, b) => Math.floor(a + Math.random() * (b - a + 1)), paso: (a, b, k) => Number((a + k * Math.floor(Math.random() * (Math.round((b - a) / k) + 1))).toFixed(6)), de: (l) => l[Math.floor(Math.random() * l.length)] }; return z; };
   function nuevoReto() {
-    const dos = CALC.BASICOS.includes(M.id), nv = guardado.nivel || 'av'; retoAct = CALC.retoDe(M, nv, azar()); $('reto').innerHTML = `<h2>Reto</h2>${dos ? `<div class="nivel" role="group" aria-label="Nivel del reto">${[['bas', 'Básico'], ['av', 'De examen']].map(([k, t]) => `<button type="button" data-a="nivel" data-nivel="${k}" aria-pressed="${k === nv}">${t}</button>`).join('')}</div>` : ''}<p>${rico(retoAct.q)}</p><form class="resp"><label class="oculto" for="resp">Tu respuesta</label><input type="text" id="resp" inputmode="decimal" placeholder="Tu respuesta" autocomplete="off"><span>${rico(retoAct.un || '')}</span><button type="submit" class="btn" data-a="ver">Comprobar</button><button type="button" class="btn sec" data-a="otro">Otro reto</button></form><div id="veredicto" role="status"></div>`;
+    const dos = CALC.BASICOS.includes(M.id), nv = guardado.nivel || 'av'; retoAct = CALC.retoDe(M, nv, azar()); $('reto').innerHTML = `<h2>Reto</h2>${dos ? `<div class="nivel" role="group" aria-label="Nivel del reto">${[['bas', 'Básico'], ['av', 'De examen']].map(([k, t]) => `<button type="button" data-a="nivel" data-nivel="${k}" aria-pressed="${k === nv}">${t}</button>`).join('')}</div>` : ''}<p>${rico(retoAct.q)}</p><form class="resp"><label class="oculto" for="resp">Tu respuesta</label><input type="text" id="resp" placeholder="Tu respuesta" autocomplete="off"><span>${rico(retoAct.un || '')}</span><button type="submit" class="btn" data-a="ver">Comprobar</button><button type="button" class="btn sec" data-a="otro">Otro reto</button></form><div id="veredicto" role="status"></div>`;
   }
   function calificar() {
-    const v = F.lecturas($('resp').value), x = retoAct; if (!v.length) { $('veredicto').innerHTML = '<p>Escribe un número, por ejemplo 0,25 o 1,5e-4.</p>'; return; }
+    const v = CALC.respuesta($('resp').value), x = retoAct; if (!v.length) { $('veredicto').innerHTML = '<p>Escribe un número o una expresión, por ejemplo 0,25, 3/4, raiz(2) o 2pi.</p>'; return; }
     const ok = v.some((n) => Math.abs(n - x.r) <= Math.max(x.abs || 0, (x.tol ?? 0.02) * Math.abs(x.r)) + 1e-9);
     $('veredicto').innerHTML = `<p class="${ok ? 'bien' : 'mal'}"><b>${ok ? 'Correcto.' : `No coincide. La respuesta es ${rico(util(x.r, CALC.cifras(x)))} ${rico(x.un || '')}.`}</b></p><p>${rico(x.e)}</p>`;
   }

@@ -66,9 +66,10 @@
   }
   // ------------------------------------------------------------ Evaluación
   const F1 = { sen: Math.sin, cos: Math.cos, tan: Math.tan, sec: (z) => 1 / Math.cos(z), csc: (z) => 1 / Math.sin(z), cot: (z) => 1 / Math.tan(z), arcsen: Math.asin, arccos: Math.acos, arctan: Math.atan, ln: (z) => (z > 0 ? Math.log(z) : NaN), log: (z) => (z > 0 ? Math.log10(z) : NaN), abs: Math.abs };
+  const ENV = {}; // valores de otras letras (y, y′, parámetros); los pone el revisor
   function val(a, x) {
     switch (a.t) {
-      case 'n': return v(a); case 'x': return x; case 'c': return a.s === 'e' ? Math.E : Math.PI;
+      case 'n': return v(a); case 'x': return x; case 'c': return a.s === 'e' ? Math.E : a.s === 'π' ? Math.PI : a.s in ENV ? ENV[a.s] : NaN;
       case '+': return a.a.reduce((s, b) => s + val(b, x), 0); case '*': return a.a.reduce((s, b) => s * val(b, x), 1);
       case 'f': return F1[a.n](val(a.a, x));
       default: { const b = val(a.b, x), e = val(a.e, x); if (b < 0 && a.e.t === 'n' && a.e.q % 2 === 1 && a.e.q > 1) return (a.e.p % 2 ? -1 : 1) * Math.pow(-b, e); return Math.pow(b, e); }
@@ -111,8 +112,8 @@
     const pr = (s, si) => (si ? `(${s})` : s);
     switch (a.t) {
       case 'n': { const s = nh(a) || (a.p < 0 ? '−' : '') + frac(Math.abs(a.p), a.q); return pr(s, (niv === 2 && (a.p < 0 || a.q !== 1)) || (niv === 1 && a.p < 0)); }
-      case 'x': return '<i>x</i>'; case 'c': return a.s === 'e' ? '<i>e</i>' : 'π';
-      case '+': { const ng = (z) => (z.t === 'n' ? z.p < 0 : z.t === '*' && z.a[0].t === 'n' && z.a[0].p < 0), i0 = ng(a.a[0]) ? a.a.findIndex((z) => !ng(z)) : 0, l = i0 > 0 ? [a.a[i0], ...a.a.filter((_, i) => i !== i0)] : a.a; return pr(l.map((z, i) => { const g = ng(z); return i ? (g ? ` − ${html(neg(z), z.t === '+' ? 1 : 0)}` : ` + ${html(z)}`) : html(z); }).join(''), niv > 0); }
+      case 'x': return '<i>x</i>'; case 'c': return a.s === 'π' ? 'π' : a.s === '∞' ? '∞' : `<i>${a.s}</i>`;
+      case '+': { const ng = (z) => (z.t === 'n' ? z.p < 0 : z.t === '*' && z.a[0].t === 'n' && z.a[0].p < 0), i0 = ng(a.a[0]) ? a.a.findIndex((z) => !ng(z)) : 0, l = i0 > 0 ? [a.a[i0], ...a.a.filter((_, i) => i !== i0)] : a.a; return pr(l.map((z, i) => { const g = ng(z); return i ? (g ? ` − ${html(neg(z), neg(z).t === '+' ? 1 : 0)}` : ` + ${html(z)}`) : html(z); }).join(''), niv > 0); }
       case 'f': return a.n === 'abs' ? `|${html(a.a)}|` : `${a.n}(${html(a.a)})`;
       case '^': {
         if (a.e.t === 'n' && a.e.p < 0) return pr(frac(1, html(pot(a.b, n(-a.e.p, a.e.q)))), niv === 2);
@@ -163,5 +164,5 @@
   /** « + 3» o « − 3», para armar expresiones. */
   const sg = (x, c) => (x < 0 ? ` − ${N(-x, c)}` : ` + ${N(x, c)}`);
   const recta = (m, b) => { const a = Math.abs(m) < 1e-9 ? '' : `${Math.abs(m - 1) < 1e-9 ? '' : Math.abs(m + 1) < 1e-9 ? '−' : N(m)}<i>x</i>`; return a ? a + (Math.abs(b) < 1e-9 ? '' : sg(b)) : N(b); };
-  CALC.motor = { divide: entre, por, mas, pot, fn, leer, val, der, html, pasos, muestra, ventana, N, par, sg, recta, frac };
+  CALC.motor = { ENV, TAB, poli, limpia, partes, n, X, E, PI, divide: entre, por, mas, pot, fn, leer, val, der, html, pasos, muestra, ventana, N, par, sg, recta, frac };
 })(typeof window !== 'undefined' ? window : globalThis);

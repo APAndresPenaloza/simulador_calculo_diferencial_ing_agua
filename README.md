@@ -1,6 +1,10 @@
 # Simulador de cálculo diferencial para Ingeniería del Agua
 
-Laboratorio web interactivo en 3D. Cada módulo tiene controles, escena 3D, resultados, procedimiento con los números puestos, gráficas y retos con corrección. Incluye un derivador que explica cada regla, una calculadora de límites con L'Hôpital paso a paso, el estudio completo de cualquier función y un simulacro de examen con nota sobre 5,0. Los retos y el simulacro tienen nivel básico y nivel de examen.
+Laboratorio web interactivo en 3D. Cada módulo tiene controles, escena 3D, resultados, procedimiento con los números puestos, gráficas y retos con corrección. Incluye un derivador que explica cada regla, una calculadora de límites con L'Hôpital paso a paso, el estudio completo de cualquier función y un simulacro de examen con nota sobre 5,0. 
+
+**Cuaderno:** escribes tu procedimiento con un editor de ecuaciones y cada línea se revisa: si es correcta, y si no, qué error la explica. Sirve para derivar, calcular límites, resolver ecuaciones, hallar extremos y tangentes, derivar de forma implícita y simplificar.
+
+Los retos y el simulacro tienen nivel básico y nivel de examen.
 
 **Abrir el simulador:** https://apandrespenaloza.github.io/simulador_calculo_diferencial_ing_agua/ (después de activar GitHub Pages)
 
@@ -56,12 +60,14 @@ El motor (`js/calculo.js`) lee la función, la deriva con reglas exactas y arma 
 | `js/calculo.js` | Motor de cálculo simbólico |
 | `js/analisis.js` | Límites, raíces, asíntotas, extremos y Taylor |
 | `js/conicas.js` | Elementos y clasificación de las cónicas |
+| `js/revisor.js` | Lee las ecuaciones, juzga cada línea y reconoce el error |
+| `js/cuaderno.js` | Página del cuaderno, editor y ejercicios |
 | `js/avanzados.js` | Problemas de nivel de examen, con comprobación |
 | `js/modulos/` | Un archivo por módulo |
 | `js/simulacro.js` | Simulacro de examen |
 | `js/verificacion.js` | Valores de referencia |
 | `js/pizarra.js`, `js/escena3d.js`, `js/graficas.js`, `js/app.js` | Pizarra y vista 3D, gráficas y página |
-| `lib/` | Three.js y tipografías, con sus licencias |
+| `lib/` | Three.js, MathLive (editor de ecuaciones) y tipografías, con sus licencias |
 
 ## Autor
 
