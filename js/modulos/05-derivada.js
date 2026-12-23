@@ -1,11 +1,11 @@
-/* U3. La derivada como límite de la pendiente secante. */
+/* U4. La derivada como límite de la pendiente secante. */
 (function () {
   const { motor: M } = CALC, { N, par, sg, recta, frac } = M;
   const Q = { x2: ['x²', 'x^2'], x3: ['x³', 'x^3'], raiz: ['√x', 'raiz(x)'], inv: ['1/x', '1/x'], sen: ['sen x', 'sen(x)'], exp: ['eˣ', 'e^x'], ln: ['ln x', 'ln(x)'] };
   for (const k in Q) { const a = M.leer(Q[k][1]), d = M.der(a); Q[k] = { t: Q[k][0], a, d, f: (x) => M.val(a, x), g: (x) => M.val(d, x), h: M.html(a), hd: M.html(d) }; }
   const pos = ['raiz', 'ln', 'inv'];
   CALC.modulo({
-    id: 'derivada', grupo: 's2', unidad: 'U3', orden: 5, corto: 'Qué es la derivada', titulo: 'De la secante a la tangente',
+    id: 'derivada', grupo: 's2', unidad: 'U4', orden: 5, corto: 'Qué es la derivada', titulo: 'De la secante a la tangente',
     idea: 'La derivada es la pendiente a la que llega la recta secante cuando sus dos puntos se juntan.',
     controles: [{ id: 'f', et: 'Función', tipo: 'lista', ini: 'x2', ops: Object.entries(Q).map(([k, v]) => [k, v.t]), al: (p) => (pos.includes(p.f) && p.x0 < 0.5 ? { x0: 1 } : {}) }, { id: 'x0', et: 'Punto x₀', min: -2, max: 3, paso: 0.1, ini: 1 }, { id: 'h', et: 'Separación h', min: 0.001, max: 2, log: true, ini: 1.2, ayuda: 'Achícala: la secante gira hasta ser la tangente.' }, { id: 'lado', et: 'Hacia dónde se toma h', tipo: 'lista', ini: 'der', ops: [['der', 'A la derecha'], ['izq', 'A la izquierda']] }],
     escenarios: [['Parábola, h grande', { f: 'x2', x0: 1, h: 1.2, lado: 'der' }], ['Casi tangente', { f: 'x2', x0: 1, h: 0.01, lado: 'der' }], ['Seno en 0', { f: 'sen', x0: 0, h: 1.5, lado: 'der' }], ['Pendiente negativa', { f: 'inv', x0: 1, h: 1, lado: 'der' }], ['Exponencial', { f: 'exp', x0: 0, h: 1, lado: 'der' }]],

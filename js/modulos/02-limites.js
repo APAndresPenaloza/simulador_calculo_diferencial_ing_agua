@@ -1,4 +1,4 @@
-/* U2. Límite en un punto: acercarse por los dos lados. */
+/* U3. Límite en un punto: acercarse por los dos lados. */
 (function () {
   const { motor: M, formato: F } = CALC, { N, frac } = M;
   const L = {
@@ -13,7 +13,7 @@
   const conA = ['hueco', 'raiz', 'salto', 'inf', 'inv'], S = (v) => (v === Infinity ? '+∞' : v === -Infinity ? '−∞' : N(v, 6));
 
   CALC.modulo({
-    id: 'limites', grupo: 's1', unidad: 'U2', orden: 2, corto: 'Límites', titulo: 'Límite en un punto',
+    id: 'limites', grupo: 's2', unidad: 'U3', orden: 2, corto: 'Límites', titulo: 'Límite en un punto',
     idea: 'El límite dice a qué valor se acerca la función, no cuánto vale en el punto: ahí puede haber un hueco.',
     controles: [
       { id: 'c', et: 'Función', tipo: 'lista', ini: 'hueco', ops: Object.entries(L).map(([k, v]) => [k, v.t]) },

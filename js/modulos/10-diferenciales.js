@@ -1,10 +1,10 @@
-/* U5. Aproximación lineal y diferenciales. */
+/* Complementario (fuera del programa). Aproximación lineal y diferenciales. */
 (function () {
   const { motor: M } = CALC, { N, par, sg, recta } = M;
   const Q = { raiz: ['√x', 'raiz(x)'], cub: ['∛x', 'cbrt(x)'], inv: ['1/x', '1/x'], ln: ['ln x', 'ln(x)'], x2: ['x²', 'x^2'], x3: ['x³', 'x^3'], exp: ['eˣ', 'e^x'], sen: ['sen x', 'sen(x)'] };
   for (const k in Q) { const a = M.leer(Q[k][1]), d = M.der(a); Q[k] = { t: Q[k][0], f: (x) => M.val(a, x), g: (x) => M.val(d, x), h: M.html(a), hd: M.html(d) }; }
   CALC.modulo({
-    id: 'diferenciales', grupo: 's3', unidad: 'U5', orden: 10, corto: 'Diferenciales', titulo: 'Aproximación lineal y diferenciales',
+    id: 'diferenciales', grupo: 'comp', unidad: '', orden: 40.6, corto: 'Diferenciales', titulo: 'Aproximación lineal y diferenciales',
     idea: 'Cerca de un punto conocido, la recta tangente sirve como calculadora: dy se parece a Δy si dx es pequeño.',
     controles: [{ id: 'f', et: 'Función', tipo: 'lista', ini: 'raiz', ops: Object.entries(Q).map(([k, v]) => [k, v.t]) }, { id: 'a', et: 'a: punto conocido', min: 1, max: 9, paso: 0.5, ini: 4 }, { id: 'dx', et: 'dx: cuánto te alejas', min: -0.9, max: 2, paso: 0.05, ini: 1 }],
     escenarios: [['√5 desde √4', { f: 'raiz', a: 4, dx: 1 }], ['√4,1 desde √4', { f: 'raiz', a: 4, dx: 0.1 }], ['ln 1,2', { f: 'ln', a: 1, dx: 0.2 }], ['2,05 al cubo', { f: 'x3', a: 2, dx: 0.05 }], ['Muy lejos', { f: 'x3', a: 1, dx: 2 }]],

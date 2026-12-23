@@ -1,10 +1,10 @@
-/* U5. Límite de cualquier función escrita, con L'Hôpital paso a paso. */
+/* U3. Límite de cualquier función escrita, con L'Hôpital paso a paso. */
 (function () {
   const { motor: M, analisis: A } = CALC, { N, frac } = M, S = (v) => (v === undefined ? 'no existe' : v === null ? 'sin conclusión' : v === Infinity ? '+∞' : v === -Infinity ? '−∞' : N(v, 7));
   const donde = (t) => { const s = String(t).trim().toLowerCase().replace(/[−–]/g, '-').replace(/^\+/, ''); if (/^(inf|infinito|∞|oo)$/.test(s)) return Infinity; if (/^-\s*(inf|infinito|∞|oo)$/.test(s)) return -Infinity; const a = M.leer(s); if (A.tiene(a)) throw new Error('En «x tiende a» va un número, inf o -inf.'); const v = M.val(a, 0); if (!Number.isFinite(v)) throw new Error('En «x tiende a» va un número, inf o -inf.'); return v; };
   const prep = (q) => (!q ? [] : q.t === 'exp' ? [{ t: 'Potencia con x en la base y en el exponente', f: '<i>u</i><sup><i>w</i></sup> = <i>e</i><sup><i>w</i>·ln <i>u</i></sup>', s: `Se busca primero el límite de ${M.html(q.a)}` }, ...prep(q.p)] : [{ t: q.t === 'suma' ? 'Reunir en una sola fracción' : 'Escribir el producto como cociente', f: frac(M.html(q.N), M.html(q.D)) }]);
   CALC.modulo({
-    id: 'limlibre', grupo: 's3', unidad: 'U5', orden: 11.5, corto: 'Límite de tu función', titulo: 'Límite de la función que escribas',
+    id: 'limlibre', grupo: 's2', unidad: 'U3', orden: 4.5, corto: 'Límite de tu función', titulo: 'Límite de la función que escribas',
     idea: 'Reconoce la forma indeterminada, llévala a 0/0 o ∞/∞ y deriva arriba y abajo hasta que deje de serlo.',
     controles: [{ id: 'ec', et: 'f(x) =', tipo: 'texto', ini: '(x - sen(x))/x^3', ayuda: 'Presiona Enter para calcular.' }, { id: 'c', et: 'x tiende a', tipo: 'texto', ini: '0', ayuda: 'Un número, pi/2, inf o -inf.' }],
     escenarios: [['Tres veces 0/0', { ec: '(x - sen(x))/x^3', c: '0' }], ['∞ − ∞', { ec: '1/ln(x) - 1/(x-1)', c: '1' }], ['0 · ∞', { ec: 'x*ln(x)', c: '0' }], ['1 elevado a ∞', { ec: '(1+2/x)^x', c: 'inf' }], ['Conjugado en ∞', { ec: 'raiz(x^2+x) - x', c: 'inf' }], ['Laterales distintos', { ec: '|x-2|/(x-2)', c: '2' }]],

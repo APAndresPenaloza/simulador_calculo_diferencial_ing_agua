@@ -1,8 +1,8 @@
-/* U2. Función por tramos: continuidad y derivabilidad en el empalme. */
+/* U3. Función por tramos: continuidad y derivabilidad en el empalme. */
 (function () {
   const { motor: M } = CALC, { N, par, sg, recta } = M, CLASE = (r) => (!r.con ? 'se rompe' : r.deri ? 'continua y sin esquina' : 'continua con esquina');
   CALC.modulo({
-    id: 'continuidad', grupo: 's1', unidad: 'U2', orden: 4, corto: 'Continuidad', titulo: 'Continuidad en un empalme',
+    id: 'continuidad', grupo: 's2', unidad: 'U3', orden: 4, corto: 'Continuidad', titulo: 'Continuidad en un empalme',
     idea: 'Dos tramos forman una función continua si llegan a la misma altura; para que además sea derivable, deben llegar con la misma inclinación.',
     controles: [{ id: 'c', et: 'c: punto de empalme', min: -2, max: 3, paso: 0.5, ini: 1 }, { id: 'a', et: 'a: altura de la parábola', min: -4, max: 4, paso: 0.5, ini: 1 }, { id: 'k', et: 'k: pendiente de la recta', min: -10, max: 10, paso: 0.5, ini: 3 }, { id: 'd', et: 'd: término de la recta', min: -6, max: 6, paso: 0.5, ini: 1 }],
     escenarios: [['Salto', { c: 1, a: 1, k: 3, d: 1 }], ['Continua con esquina', { c: 1, a: 1, k: 1, d: 1 }], ['Continua y derivable', { c: 1, a: 1, k: 2, d: 0 }], ['Rampa hacia abajo', { c: 2, a: 0, k: -1, d: 6 }]],

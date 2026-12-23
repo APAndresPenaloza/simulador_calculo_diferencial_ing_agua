@@ -1,4 +1,4 @@
-/* U2. Función racional: asíntotas, huecos y límites al infinito. */
+/* U3. Función racional: asíntotas, huecos y límites al infinito. */
 (function () {
   const { motor: M } = CALC, { N, frac, recta } = M;
   const pol = (a, b, c) => { const t = [[a, '<i>x</i>²'], [b, '<i>x</i>'], [c, '']].filter((q) => q[0]); return t.map(([k, x], i) => (i ? (k < 0 ? ' − ' : ' + ') : k < 0 ? '−' : '') + (Math.abs(k) === 1 && x ? '' : N(Math.abs(k))) + x).join('') || '0'; };
@@ -16,7 +16,7 @@
   const co = (id, et, ini) => ({ id, et, min: -6, max: 6, paso: 1, ini });
 
   CALC.modulo({
-    id: 'asintotas', grupo: 's1', unidad: 'U2', orden: 3, corto: 'Asíntotas e infinito', titulo: 'Asíntotas y límites al infinito',
+    id: 'asintotas', grupo: 's2', unidad: 'U3', orden: 3, corto: 'Asíntotas e infinito', titulo: 'Asíntotas y límites al infinito',
     idea: 'Lejos del origen solo mandan los términos de mayor grado; cerca de un cero del denominador, la función se dispara.',
     controles: [co('a', 'Numerador: coeficiente de x²', 2), co('b', 'Numerador: coeficiente de x', 0), co('c', 'Numerador: término solo', -3), co('d', 'Denominador: coeficiente de x²', 1), co('e', 'Denominador: coeficiente de x', 0), co('g', 'Denominador: término solo', -4)],
     escenarios: [['Dos verticales y una horizontal', { a: 2, b: 0, c: -3, d: 1, e: 0, g: -4 }], ['Un hueco', { a: 1, b: 0, c: -4, d: 0, e: 1, g: -2 }], ['Asíntota oblicua', { a: 1, b: 0, c: 1, d: 0, e: 1, g: -1 }], ['Se apaga en cero', { a: 0, b: 3, c: 0, d: 1, e: 0, g: 1 }], ['Hueco y asíntota', { a: 0, b: 1, c: -2, d: 1, e: 0, g: -4 }]],

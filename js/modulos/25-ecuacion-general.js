@@ -1,10 +1,10 @@
-/* U1. Ecuación general de segundo grado: reconocer, girar y completar cuadrados. */
+/* Complementario (fuera del programa). Ecuación general de segundo grado: reconocer, girar y completar cuadrados. */
 (function () {
   const { motor: M, conicas: K } = CALC, { N, par, frac, sg } = M, L = ['A', 'B', 'C', 'D', 'E', 'F'], ET = ['A: x²', 'B: xy', 'C: y²', 'D: x', 'E: y', 'F: término solo'];
   const raya = (r) => K.textoRecta(r), gr = (t) => { let g = ((t * 180) / Math.PI) % 180; if (g > 90 + 1e-9) g -= 180; if (g <= -90 + 1e-9) g += 180; return Math.abs(g) < 1e-9 ? 0 : g; };
   const U = (c, v) => (Math.abs(c) < 1e-9 ? `${v}²` : `(${v}${sg(-c)})²`), propia = (q) => (q.t === 'par' ? `<i>v</i>² = ${N(4 * q.p)}<i>u</i>` : q.t === 'cir' ? `<i>u</i>² + <i>v</i>² = ${N(q.a ** 2)}` : `${frac('<i>u</i>²', N(q.a ** 2))} ${q.t === 'hip' ? '−' : '+'} ${frac('<i>v</i>²', N(q.b ** 2))} = 1`);
   CALC.modulo({
-    id: 'general', grupo: 's1', unidad: 'U1', orden: 1.6, corto: 'Ecuación general', titulo: 'Ecuación general de segundo grado',
+    id: 'general', grupo: 'comp', unidad: '', orden: 40.3, corto: 'Ecuación general', titulo: 'Ecuación general de segundo grado',
     idea: 'Cualquier cónica cabe en Ax² + Bxy + Cy² + Dx + Ey + F = 0. El signo de B² − 4AC dice cuál es, aunque esté girada.',
     controles: ET.map((et, i) => ({ id: L[i], et, min: i < 3 ? -10 : -60, max: i < 3 ? 10 : 60, paso: 1, ini: [4, 0, 9, -16, 18, -11][i] })).concat([{ id: 'g', et: 'Posición del punto de tangencia', un: '°', min: 0, max: 360, paso: 1, ini: 60 }]),
     escenarios: [['Elipse', { A: 4, B: 0, C: 9, D: -16, E: 18, F: -11 }], ['Circunferencia', { A: 1, B: 0, C: 1, D: -4, E: 6, F: -3 }], ['Parábola', { A: 1, B: 0, C: 0, D: -4, E: -8, F: 12, g: 220 }], ['Hipérbola', { A: 9, B: 0, C: -4, D: -18, E: -16, F: -43 }], ['Elipse girada', { A: 5, B: -6, C: 5, D: 0, E: 0, F: -32 }], ['Hipérbola girada', { A: 0, B: 1, C: 0, D: 0, E: 0, F: -4 }], ['Parábola girada', { A: 1, B: 2, C: 1, D: -8, E: 8, F: 0, g: 210 }], ['Degenerada: dos rectas', { A: 1, B: 0, C: -1, D: 0, E: 0, F: 0 }]],

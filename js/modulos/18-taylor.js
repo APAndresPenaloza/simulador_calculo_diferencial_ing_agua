@@ -1,10 +1,10 @@
-/* U5. Polinomios de Taylor y cota del error. */
+/* Complementario (fuera del programa). Polinomios de Taylor y cota del error. */
 (function () {
   const { motor: M, analisis: A } = CALC, { N, par, frac } = M;
   const pol = (c, a, n) => { const o = []; for (let i = 0; i <= n; i++) { const k = c[i].c; if (Math.abs(k) < 1e-12) continue; const x = i ? (Math.abs(a) < 1e-12 ? '<i>x</i>' : `(<i>x</i>${M.sg(-a)})`) + (i > 1 ? `<sup>${i}</sup>` : '') : '', v = Math.abs(k), u = i && Math.abs(v - 1) < 1e-12 ? '' : N(v, 5); o.push((o.length ? (k < 0 ? ' − ' : ' + ') : k < 0 ? '−' : '') + u + (u && x ? '·' : '') + x); } return o.join('') || '0'; };
   const P = (c, a, n) => (x) => { let s = 0; for (let i = n; i >= 0; i--) s = s * (x - a) + c[i].c; return s; };
   CALC.modulo({
-    id: 'taylor', grupo: 's3', unidad: 'U5', orden: 10.5, corto: 'Polinomios de Taylor', titulo: 'Polinomios de Taylor',
+    id: 'taylor', grupo: 'comp', unidad: '', orden: 40.7, corto: 'Polinomios de Taylor', titulo: 'Polinomios de Taylor',
     idea: 'La tangente copia la altura y la pendiente. Taylor copia también la curvatura y las derivadas siguientes: así una calculadora obtiene sen x o eˣ.',
     controles: [{ id: 'ec', et: 'f(x) =', tipo: 'texto', ini: 'sen(x)', ayuda: 'Presiona Enter para calcular.' }, { id: 'a', et: 'a: centro', min: -5, max: 5, paso: 0.5, ini: 0 }, { id: 'n', et: 'Grado del polinomio', min: 0, max: 9, paso: 1, ini: 3 }, { id: 'x', et: 'x para aproximar', min: -6, max: 6, paso: 0.1, ini: 1.5 }],
     escenarios: [['Seno, grado 3', { ec: 'sen(x)', a: 0, n: 3, x: 1.5 }], ['Seno, grado 7', { ec: 'sen(x)', a: 0, n: 7, x: 1.5 }], ['Exponencial', { ec: 'e^x', a: 0, n: 4, x: 1 }], ['ln x cerca de 1', { ec: 'ln(x)', a: 1, n: 4, x: 1.5 }], ['No converge lejos', { ec: '1/(1+x^2)', a: 0, n: 8, x: 1.5 }]],

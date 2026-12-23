@@ -1,9 +1,9 @@
-/* U1. Las cuatro cónicas como cortes de un cono doble. */
+/* Complementario (fuera del programa). Las cuatro cónicas como cortes de un cono doble. */
 (function () {
   const { motor: M } = CALC, { N, frac } = M, R = Math.PI / 180;
   function corte(al, be, d) { const e = Math.abs(be - (90 - al)) < 1e-9 ? 1 : Math.sin(be * R) / Math.cos(al * R), t = Math.tan(al * R), k = e * e - 1, D = Math.abs(d) < 1e-9; const nom = D ? (e < 1 ? 'un solo punto' : e === 1 ? 'una recta' : 'dos rectas que se cruzan') : be === 0 ? 'circunferencia' : e < 1 ? 'elipse' : e === 1 ? 'parábola' : 'hipérbola'; return { e, t, k, D, nom, a: D || e === 1 ? null : (d * t) / Math.abs(k), b: D || e === 1 ? null : (d * t) / Math.sqrt(Math.abs(k)), p: (d * t) / 2, lr: 2 * d * t }; }
   CALC.modulo({
-    id: 'cono', grupo: 's1', unidad: 'U1', orden: 1.2, corto: 'Cortes del cono', titulo: 'Secciones cónicas: los cortes del cono',
+    id: 'cono', grupo: 'comp', unidad: '', orden: 40.1, corto: 'Cortes del cono', titulo: 'Secciones cónicas: los cortes del cono',
     idea: 'Circunferencia, elipse, parábola e hipérbola son la misma idea: un cono doble cortado por un plano. Solo cambia la inclinación.',
     controles: [{ id: 'be', et: 'Inclinación del plano', un: '°', min: 0, max: 90, paso: 1, ini: 30 }, { id: 'al', et: 'Abertura del cono (eje a borde)', un: '°', min: 15, max: 60, paso: 1, ini: 30 }, { id: 'd', et: 'Distancia del plano al vértice', min: 0, max: 1.5, paso: 0.05, ini: 0.9 }],
     escenarios: [['Circunferencia', { be: 0, al: 30, d: 1.3 }], ['Elipse', { be: 30, al: 30, d: 0.9 }], ['Parábola', { be: 60, al: 30, d: 0.6 }], ['Hipérbola', { be: 90, al: 30, d: 0.5 }], ['Por el vértice: un punto', { be: 20, al: 30, d: 0 }], ['Por el vértice: dos rectas', { be: 90, al: 30, d: 0 }]],

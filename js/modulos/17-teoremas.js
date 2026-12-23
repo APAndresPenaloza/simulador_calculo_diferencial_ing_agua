@@ -1,8 +1,8 @@
-/* U5. Bolzano, Rolle y valor medio, revisando las hipótesis. */
+/* Complementario (fuera del programa). Bolzano, Rolle y valor medio, revisando las hipótesis. */
 (function () {
   const { motor: M, analisis: A } = CALC, { N, par, frac, recta } = M;
   CALC.modulo({
-    id: 'teoremas', grupo: 's3', unidad: 'U5', orden: 11.8, corto: 'Teoremas del valor medio', titulo: 'Bolzano, Rolle y valor medio',
+    id: 'teoremas', grupo: 'comp', unidad: '', orden: 40.8, corto: 'Teoremas del valor medio', titulo: 'Bolzano, Rolle y valor medio',
     idea: 'Un teorema solo promete algo si se cumplen sus hipótesis: primero se revisan y después se busca c.',
     controles: [{ id: 't', et: 'Teorema', tipo: 'lista', ini: 'tvm', ops: [['tvm', 'Valor medio (y Rolle)'], ['bol', 'Bolzano: hay una raíz']] }, { id: 'ec', et: 'f(x) =', tipo: 'texto', ini: 'x^3 - x', ayuda: 'Presiona Enter para calcular.' }, { id: 'a', et: 'Desde a', min: -6, max: 6, paso: 0.1, ini: 0 }, { id: 'b', et: 'Hasta b', min: -6, max: 6, paso: 0.1, ini: 2 }],
     escenarios: [['Valor medio', { t: 'tvm', ec: 'x^3 - x', a: 0, b: 2 }], ['Rolle', { t: 'tvm', ec: 'x^2 - 4x + 3', a: 1, b: 3 }], ['Falla por una esquina', { t: 'tvm', ec: '|x-1|', a: 0, b: 2 }], ['Falla por una asíntota', { t: 'tvm', ec: '1/x', a: -1, b: 2 }], ['Bolzano', { t: 'bol', ec: 'x^3 + x - 1', a: 0, b: 1 }], ['Bolzano no aplica', { t: 'bol', ec: '1/(x-1)', a: 0, b: 2 }]],

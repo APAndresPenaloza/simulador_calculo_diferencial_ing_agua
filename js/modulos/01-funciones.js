@@ -1,4 +1,4 @@
-/* U1. Transformaciones de una función base. */
+/* U2. Transformaciones de una función base. */
 (function () {
   const { motor: M, formato: F } = CALC, { num } = F, { N, par, sg } = M;
   const B = {
@@ -10,7 +10,7 @@
   const escribe = (g, a, b, h, k) => { const c = a === 1 ? '' : a === -1 ? '−' : N(a) + (g === 'inv' || g === 'exp' ? '·' : ''); return `${c}${B[g].h(dentro(b, h))}${k ? sg(k) : ''}`; };
 
   CALC.modulo({
-    id: 'funciones', grupo: 's1', unidad: 'U1', orden: 1, corto: 'Transformar funciones', titulo: 'Transformar una función',
+    id: 'funciones', grupo: 's1', unidad: 'U2', orden: 1, corto: 'Transformar funciones', titulo: 'Transformar una función',
     idea: 'Con cuatro números se mueve, estira o voltea cualquier gráfica: lo de afuera cambia y; lo de adentro cambia x.',
     controles: [
       { id: 'g', et: 'Función base', tipo: 'lista', ini: 'x2', ops: Object.entries(B).map(([k, v]) => [k, v.t]) },
@@ -32,11 +32,15 @@
     modelo: (r, p) => [{ t: 'Forma general', f: '<i>f</i>(<i>x</i>) = <i>a</i>·<i>g</i>(<i>b</i>(<i>x</i> − <i>h</i>)) + <i>k</i>', s: `<i>f</i>(<i>x</i>) = <b>${r.ex}</b>` }, { t: 'Evaluar', f: 'Primero lo de adentro, <i>u</i> = <i>b</i>(<i>x</i> − <i>h</i>)', s: `<i>u</i> = ${N(p.b)}·(${N(p.x0)} − ${par(p.h)}) = ${N(p.b * (p.x0 - p.h))}${r.y === null ? '; <b>no está en el dominio</b>' : `; <i>f</i> = ${N(p.a)}·${par(r.g.f(p.b * (p.x0 - p.h)))}${sg(p.k)} = <b>${N(r.y)}</b>`}` }],
     grafica(r, p) { const c = r.g.dom ? [p.h] : [], pt = M.muestra(r.f, -7, 7, 200, c), pb = M.muestra(r.g.f, -7, 7, 200, r.g.dom ? [0] : []), [a, b] = M.ventana(pt, [p.k, r.y ?? NaN], 8); return { titulo: r.dom === 'todos los reales' ? `Rango: ${r.ran}` : `Dominio: ${r.dom}`, ejeX: { et: 'x', min: -7, max: 7 }, ejeY: { et: 'y', min: a, max: b }, series: [{ nombre: 'Función transformada', corto: 'f', color: 1, puntos: pt }, { nombre: 'Función base', corto: 'base', color: 3, guion: true, puntos: pb }], puntos: r.y === null ? [] : [{ x: p.x0, y: r.y, et: `f(${N(p.x0)}) = ${N(r.y)}` }] }; },
     reto(z) {
-      const t = z.ent(1, 5), a = z.ent(2, 5), b = z.ent(1, 9), c = z.ent(-3, 4);
+      const t = z.ent(1, 9), a = z.ent(2, 5), b = z.ent(1, 9), c = z.ent(-3, 4);
       if (t === 1) return { q: `¿Cuál es la coordenada y del vértice de f(x) = x² − ${2 * a}x + ${b}?`, r: b - a * a, tol: 0, abs: 0.01, e: `Completando el cuadrado: f(x) = (x − ${a})² ${b - a * a < 0 ? '−' : '+'} ${Math.abs(b - a * a)}. El vértice está en x = ${a}, y = ${num(b - a * a, 0)}.` };
       if (t === 2) return { q: `¿Desde qué valor de x está definida f(x) = √(${a}x − ${a * b})?`, r: b, tol: 0, abs: 0.01, e: `Lo de adentro no puede ser negativo: ${a}x − ${a * b} ≥ 0, entonces x ≥ ${b}.` };
       if (t === 3) return { q: `Si f(x) = x² + ${b} y g(x) = ${a}x − 1, ¿cuánto vale f(g(${c}))?`, r: (a * c - 1) ** 2 + b, tol: 0, abs: 0.01, e: `g(${N(c)}) = ${N(a * c - 1)} y f(${N(a * c - 1)}) = ${par(a * c - 1)}² + ${b} = ${num((a * c - 1) ** 2 + b, 0)}.` };
       if (t === 4) return { q: `Si f(x) = ${a}x + ${b}, ¿cuánto vale f⁻¹(${a * c + b})?`, r: c, tol: 0, abs: 0.01, e: `Se resuelve ${a}x + ${b} = ${N(a * c + b)}: x = ${N(c)}.` };
+      if (t === 6) { const V0 = z.paso(2, 10, 0.5), Q = z.paso(1, 4, 0.5), V = V0 + Q * z.ent(3, 12), r = (V - V0) / Q; return { q: `Un tanque tiene ${N(V0)} m³ de agua y recibe ${N(Q)} m³/h. Con el modelo lineal V(t) = ${N(V0)} + ${N(Q)}t, ¿en cuántas horas tendrá ${N(V)} m³?`, r, un: 'h', tol: 0, abs: 0.01, e: `${N(V0)} + ${N(Q)}t = ${N(V)} ⇒ t = (${N(V)} − ${N(V0)}) ÷ ${N(Q)} = ${N(r)} h.` }; }
+      if (t === 7) { const t1 = z.ent(5, 9), t2 = t1 + z.ent(2, 6), Q1 = z.paso(0.5, 4, 0.1), Q2 = z.paso(0.5, 4, 0.1), r = (Q2 - Q1) / (t2 - t1); return { q: `El caudal de un río fue ${N(Q1)} m³/s a las ${t1} h y ${N(Q2)} m³/s a las ${t2} h. Si varió linealmente, ¿cuál es la pendiente del modelo, en m³/s por hora?`, r, un: 'm³/s por hora', tol: 0.01, abs: 0.001, e: `m = (${N(Q2)} − ${N(Q1)}) ÷ (${t2} − ${t1}) = ${N(r)} m³/s por hora.${r < 0 ? ' Es negativa: el caudal baja.' : ''}` }; }
+      if (t === 8) { const C0 = z.paso(1.5, 3, 0.1), k = z.de([0.1, 0.15, 0.2, 0.25, 0.3]), h = z.ent(2, 10), r = C0 * Math.exp(-k * h); return { q: `El cloro residual en un tanque decae como C(t) = ${N(C0)}·<i>e</i><sup>−${N(k)}t</sup> (mg/L, t en horas). ¿Qué concentración hay a las ${h} h?`, r, un: 'mg/L', tol: 0.01, e: `C(${h}) = ${N(C0)}·<i>e</i><sup>−${N(k * h)}</sup> = ${N(r)} mg/L. Es un modelo exponencial: en cada hora queda la misma fracción del cloro.` }; }
+      if (t === 9) { const m = z.paso(1.2, 9.6, 0.1), n = z.ent(4, 9), r = n - Math.log10(m); return { q: `El pH se define como pH = −log[H⁺]. Si en una muestra [H⁺] = ${N(m)} × 10<sup>−${n}</sup> mol/L, ¿cuál es el pH?`, r, tol: 0.005, e: `pH = −log(${N(m)} × 10<sup>−${n}</sup>) = ${n} − log ${N(m)} = ${N(r)}. El logaritmo convierte una potencia de 10 en un número pequeño y fácil de comparar.` }; }
       return { q: `¿Qué valor de x no pertenece al dominio de f(x) = (x + ${b}) ÷ (${a}x + ${a * b + a})?`, r: -(b + 1), tol: 0, abs: 0.01, e: `El denominador no puede ser cero: ${a}x + ${a * b + a} = 0 da x = ${N(-(b + 1))}.` };
     },
     escena: { cam: CALC.tres.CAM,

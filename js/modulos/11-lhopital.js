@@ -1,4 +1,4 @@
-/* U5. Regla de L'Hôpital. */
+/* Complementario (fuera del programa). Regla de L'Hôpital. */
 (function () {
   const { motor: M } = CALC, { N, frac } = M, s1 = (u) => (Math.abs(u) < 1e-8 ? 1 : Math.sin(u) / u);
   const C = {
@@ -8,7 +8,7 @@
     cos: { t: '(1 − cos(ax)) ÷ (bx²)', n: (x, p) => 2 * Math.sin((p.a * x) / 2) ** 2, d: (x, p) => p.b * x * x, n1: (x, p) => p.a * Math.sin(p.a * x), d1: (x, p) => 2 * p.b * x, L: (p) => (p.a * p.a) / (2 * p.b), dos: 1, h: (p) => [`1 − cos(${N(p.a)}<i>x</i>)`, `${N(p.b)}<i>x</i>²`], h1: (p) => [`${N(p.a)} sen(${N(p.a)}<i>x</i>)`, `${N(2 * p.b)}<i>x</i>`], h2: (p) => [`${N(p.a * p.a)} cos(${N(p.a)}<i>x</i>)`, N(2 * p.b)] },
   };
   CALC.modulo({
-    id: 'lhopital', grupo: 's3', unidad: 'U5', orden: 11, corto: 'Regla de L’Hôpital', titulo: 'Regla de L’Hôpital',
+    id: 'lhopital', grupo: 'comp', unidad: '', orden: 40.5, corto: 'Regla de L’Hôpital', titulo: 'Regla de L’Hôpital',
     idea: 'Cuando el numerador y el denominador llegan a cero a la vez, gana el que llega más rápido: se comparan sus derivadas.',
     controles: [{ id: 'c', et: 'Límite cuando x tiende a 0', tipo: 'lista', ini: 'sen', ops: Object.entries(C).map(([k, v]) => [k, v.t]) }, { id: 'a', et: 'a', min: 1, max: 5, paso: 0.5, ini: 3 }, { id: 'b', et: 'b', min: 1, max: 5, paso: 0.5, ini: 2 }, { id: 'x', et: 'x: distancia a 0', min: 0.001, max: 1, log: true, ini: 0.4 }],
     escenarios: [['Seno', { c: 'sen', a: 3, b: 2, x: 0.4 }], ['Exponencial', { c: 'exp', a: 2, b: 1, x: 0.4 }], ['Logaritmo', { c: 'ln', a: 4, b: 2, x: 0.4 }], ['Dos veces la regla', { c: 'cos', a: 2, b: 1, x: 0.5 }]],

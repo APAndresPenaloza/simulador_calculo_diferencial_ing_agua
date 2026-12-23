@@ -1,9 +1,9 @@
-/* U6. Método de Newton con la función que escriba la persona. */
+/* Complementario (fuera del programa). Método de Newton con la función que escriba la persona. */
 (function () {
   const { motor: M } = CALC, { N, par, frac } = M;
   function itera(ec, x0, n) { const a = M.leer(ec), d = M.der(a), f = (x) => M.val(a, x), g = (x) => M.val(d, x), L = [{ x: x0, y: f(x0), m: g(x0) }]; if (!Number.isFinite(L[0].y) || !Number.isFinite(L[0].m)) throw new Error(`En x₀ = ${N(x0)} la función no existe o no tiene derivada: cambia el punto de partida.`); for (let i = 0; i < n; i++) { const u = L[i]; if (Math.abs(u.m) < 1e-10) { if (Math.abs(u.y) < 1e-12) { L.push({ ...u }); continue; } throw new Error(`En x = ${N(u.x)} la tangente es horizontal y nunca corta el eje x. Cambia el punto de partida o usa menos pasos.`); } const x = u.x - u.y / u.m, q = { x, y: f(x), m: g(x) }; if (!Number.isFinite(q.y) || !Number.isFinite(q.m) || Math.abs(x) > 1e6) throw new Error(`En el paso ${i + 1} el método se sale de donde existe la función. Cambia el punto de partida.`); L.push(q); } return { a, d, f, g, L }; }
   CALC.modulo({
-    id: 'newton', grupo: 's3', unidad: 'U6', orden: 14, corto: 'Método de Newton', titulo: 'Método de Newton',
+    id: 'newton', grupo: 'comp', unidad: '', orden: 40.9, corto: 'Método de Newton', titulo: 'Método de Newton',
     idea: 'Para resolver f(x) = 0 cuando no se puede despejar: baja por la tangente hasta el eje, vuelve a la curva y repite.',
     controles: [{ id: 'ec', et: 'f(x) =', tipo: 'texto', ini: 'x^2-2', ayuda: 'Se busca dónde vale cero. Presiona Enter para calcular.' }, { id: 'x0', et: 'x₀: punto de partida', min: -5, max: 10, paso: 0.1, ini: 3 }, { id: 'n', et: 'Pasos', min: 1, max: 8, paso: 1, ini: 4 }],
     escenarios: [['Raíz de 2', { ec: 'x^2-2', x0: 3, n: 4 }], ['cos x = x', { ec: 'cos(x)-x', x0: 0, n: 4 }], ['Cúbica', { ec: 'x^3-x-1', x0: 1, n: 4 }], ['Fricción en una tubería', { ec: 'x + 2*log(0.0001/3.7 + 2.51*x/100000)', x0: 5, n: 3 }], ['No llega nunca', { ec: 'x^3-2x+2', x0: 0, n: 6 }]],

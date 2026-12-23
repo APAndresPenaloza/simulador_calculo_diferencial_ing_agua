@@ -1,4 +1,4 @@
-/* U1. Elementos de las cuatro cónicas y su recta tangente. */
+/* Complementario (fuera del programa). Elementos de las cuatro cónicas y su recta tangente. */
 (function () {
   const { motor: M, conicas: K } = CALC, { N, par, sg, frac } = M;
   const q0 = (p) => { const v = p.eje === 'ver' ? Math.PI / 2 : 0, b = { x0: p.h, y0: p.k }; return p.c === 'cir' ? { ...b, t: 'cir', th: 0, a: p.a, b: p.a } : p.c === 'par' ? { ...b, t: 'par', th: v, p: p.p } : p.c === 'hip' ? { ...b, t: 'hip', th: v, a: p.a, b: p.b } : p.a === p.b ? { ...b, t: 'cir', th: 0, a: p.a, b: p.b } : p.a > p.b ? { ...b, t: 'eli', th: 0, a: p.a, b: p.b } : { ...b, t: 'eli', th: Math.PI / 2, a: p.b, b: p.a }; };
@@ -10,7 +10,7 @@
   K.texto = texto;
   const lis = (l) => l.map(K.punto).join(' y ');
   CALC.modulo({
-    id: 'elementos', grupo: 's1', unidad: 'U1', orden: 1.4, corto: 'Elementos de las cónicas', titulo: 'Circunferencia, parábola, elipse e hipérbola',
+    id: 'elementos', grupo: 'comp', unidad: '', orden: 40.2, corto: 'Elementos de las cónicas', titulo: 'Circunferencia, parábola, elipse e hipérbola',
     idea: 'Cada cónica se define por distancias: a un centro, a un foco y una recta, o a dos focos. De ahí salen su ecuación y todos sus elementos.',
     controles: [{ id: 'c', et: 'Cónica', tipo: 'lista', ini: 'eli', ops: [['cir', 'Circunferencia'], ['par', 'Parábola'], ['eli', 'Elipse'], ['hip', 'Hipérbola']] }, { id: 'eje', et: 'Eje de los focos', tipo: 'lista', ini: 'hor', ops: [['hor', 'Horizontal'], ['ver', 'Vertical']], si: (p) => p.c === 'par' || p.c === 'hip' }, { id: 'h', et: 'h: centro o vértice en x', min: -5, max: 5, paso: 0.5, ini: 1 }, { id: 'k', et: 'k: centro o vértice en y', min: -5, max: 5, paso: 0.5, ini: 0 }, { id: 'a', et: 'a (radio, semieje en x o transverso)', min: 0.5, max: 6, paso: 0.5, ini: 5, si: (p) => p.c !== 'par' }, { id: 'b', et: 'b (semieje en y o conjugado)', min: 0.5, max: 6, paso: 0.5, ini: 3, si: (p) => p.c === 'eli' || p.c === 'hip' }, { id: 'p', et: 'p: del vértice al foco', min: -3, max: 3, paso: 0.25, ini: 1, si: (p) => p.c === 'par' }, { id: 'g', et: 'Posición del punto', un: '°', min: 0, max: 360, paso: 1, ini: 60 }],
     escenarios: [['Circunferencia', { c: 'cir', h: 2, k: 1, a: 3, g: 50 }], ['Parábola', { c: 'par', eje: 'ver', h: 0, k: -1, p: 1, g: 220 }], ['Parábola acostada', { c: 'par', eje: 'hor', h: 1, k: 0, p: -1, g: 220 }], ['Elipse', { c: 'eli', h: 1, k: 0, a: 5, b: 3, g: 60 }], ['Elipse vertical', { c: 'eli', h: 0, k: 1, a: 3, b: 5, g: 60 }], ['Hipérbola', { c: 'hip', eje: 'hor', h: 0, k: 0, a: 3, b: 4, g: 130 }], ['Hipérbola vertical', { c: 'hip', eje: 'ver', h: 0, k: 0, a: 2, b: 3, g: 60 }]],

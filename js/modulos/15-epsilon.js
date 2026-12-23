@@ -1,4 +1,4 @@
-/* U2. Definición formal de límite: ε y δ. */
+/* Complementario (fuera del programa). Definición formal de límite: ε y δ. */
 (function () {
   const { motor: M } = CALC, { N, par, recta } = M;
   const Q = {
@@ -9,7 +9,7 @@
   };
   const mayor = (k, p) => { const q = Q[k], L = q.f(p.a, p); return Math.min(...[L - p.eps, L + p.eps].map((y) => (k === 'raiz' && y < 0 ? p.a : k === 'cua' && y < 0 ? Infinity : Math.abs(q.i(y, p) - p.a)))); };
   CALC.modulo({
-    id: 'epsilon', grupo: 's1', unidad: 'U2', orden: 2.5, corto: 'Definición ε–δ', titulo: 'Definición formal de límite',
+    id: 'epsilon', grupo: 'comp', unidad: '', orden: 40.4, corto: 'Definición ε–δ', titulo: 'Definición formal de límite',
     idea: 'Probar un límite es un reto: te dan una tolerancia ε para la altura y debes encontrar una distancia δ que la garantice.',
     controles: [{ id: 'f', et: 'Función', tipo: 'lista', ini: 'cua', ops: Object.entries(Q).map(([k, v]) => [k, v.t]) }, { id: 'm', et: 'm', min: -5, max: 5, paso: 0.5, ini: 3, si: (p) => p.f === 'lin' }, { id: 'b', et: 'b', min: -5, max: 5, paso: 0.5, ini: -1, si: (p) => p.f === 'lin' }, { id: 'a', et: 'a: punto', min: 0.5, max: 5, paso: 0.5, ini: 2 }, { id: 'eps', et: 'ε: tolerancia en y', min: 0.01, max: 2, log: true, ini: 0.8 }, { id: 'del', et: 'δ: tu propuesta en x', min: 0.001, max: 2, log: true, ini: 0.4 }],
     escenarios: [['δ demasiado grande', { f: 'cua', a: 2, eps: 0.8, del: 0.4 }], ['δ que sí sirve', { f: 'cua', a: 2, eps: 0.8, del: 0.16 }], ['Recta', { f: 'lin', m: 3, b: -1, a: 2, eps: 0.6, del: 0.2 }], ['Raíz', { f: 'raiz', a: 4, eps: 0.3, del: 1 }], ['Recíproco', { f: 'inv', a: 1, eps: 0.5, del: 0.3 }]],

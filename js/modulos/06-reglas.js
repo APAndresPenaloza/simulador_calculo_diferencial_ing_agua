@@ -1,9 +1,9 @@
-/* U3. Derivador paso a paso: la persona escribe la función. */
+/* U4. Derivador paso a paso: la persona escribe la función. */
 (function () {
   const { motor: M } = CALC, { N, par, sg, recta } = M;
   const EJ = [['Polinomio', '3x^4 - 5x^2 + 7x - 2', 1], ['Producto', 'x^2*sen(x)', 2], ['Cociente', '(x^2+1)/(x-3)', 1], ['Raíz con cadena', 'raiz(x^2+1)', 1.5], ['Exponencial', 'x*e^(-x)', 0.5], ['Logaritmo', 'ln(x^2+3x)', 1], ['Seno al cuadrado', 'sen^2(3x)', 0.5]];
   CALC.modulo({
-    id: 'reglas', grupo: 's2', unidad: 'U3', orden: 6, corto: 'Derivador paso a paso', titulo: 'Derivar paso a paso',
+    id: 'reglas', grupo: 's2', unidad: 'U4', orden: 6, corto: 'Derivador paso a paso', titulo: 'Derivar paso a paso',
     idea: 'Escribe tu función. Toda derivada se arma con pocas reglas: se empieza por la última operación que harías al evaluar.',
     controles: [{ id: 'ec', et: 'f(x) =', tipo: 'texto', ini: 'x^2*sen(x)', ayuda: 'Ejemplos: 3x^2 - 5, raiz(x+1), e^(2x), ln(x), sen^2(x), (x+1)/(x-2). Presiona Enter para derivar.' }, { id: 'x0', et: 'Punto de tangencia', min: -5, max: 5, paso: 0.1, ini: 2 }],
     escenarios: EJ.map(([t, ec, x0]) => [t, { ec, x0 }]),

@@ -1,4 +1,4 @@
-/* U4. Derivación implícita en las cuatro cónicas y en la hoja de Descartes. */
+/* U5. Derivación implícita en las cuatro cónicas y en la hoja de Descartes. */
 (function () {
   const { motor: M } = CALC, { N, par, sg, recta, frac } = M, R = Math.PI / 180;
   const K = {
@@ -10,7 +10,7 @@
   };
   const curva = (k, q) => { const o = Array.from({ length: 181 }, (_, i) => k.p(i * 2, q)); if (k === K.hip) o.splice(90, 0, [0, null]); return o; }, X = (l) => l.filter((q) => q[1] !== null).map((q) => q[0]), Y = (l) => l.filter((q) => q[1] !== null).map((q) => q[1]);
   CALC.modulo({
-    id: 'implicita', grupo: 's2', unidad: 'U4', orden: 8, corto: 'Derivación implícita', titulo: 'Derivación implícita',
+    id: 'implicita', grupo: 's3', unidad: 'U5', orden: 8, corto: 'Derivación implícita', titulo: 'Derivación implícita',
     idea: 'Aunque no se pueda despejar y, se deriva toda la ecuación tratando a y como una función de x.',
     controles: [{ id: 'c', et: 'Curva', tipo: 'lista', ini: 'eli', ops: Object.entries(K).map(([k, v]) => [k, v.t]) }, { id: 'a', et: 'a', min: 1, max: 5, paso: 0.5, ini: 4 }, { id: 'b', et: 'b', min: 1, max: 5, paso: 0.5, ini: 2, si: (p) => p.c === 'eli' || p.c === 'hip' }, { id: 'g', et: 'Posición sobre la curva', un: '°', min: 0, max: 360, paso: 1, ini: 50 }],
     escenarios: [['Elipse', { c: 'eli', a: 4, b: 2, g: 50 }], ['Circunferencia', { c: 'cir', a: 5, g: 127 }], ['Parábola', { c: 'par', a: 1, g: 240 }], ['Hipérbola', { c: 'hip', a: 3, b: 2, g: 130 }], ['Tangente horizontal', { c: 'cir', a: 3, g: 90 }], ['Tangente vertical', { c: 'eli', a: 4, b: 2, g: 0 }], ['Hoja de Descartes', { c: 'fol', a: 2, g: 120 }]],
