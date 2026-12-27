@@ -42,6 +42,7 @@
     const deF = () => { const k = primas(), base = ctx.f; r.usaF = true; if (ve() === '(') { i++; const u = suma(); come(')'); return enX(dv(base, k), u); } return dv(base, k); };
     const ato = () => {
       const k = T[i++]; if (k === undefined) falla('La ecuación está incompleta.', 'falta');
+      if (ctx.sim && ctx.sim[k]) return ctx.sim[k]; // letras de un problema con texto
       if (/^[\d.]/.test(k)) { const d = (k.split('.')[1] || '').length; if (d) r.dec = true; return n(Math.round(Number(k) * 10 ** d), 10 ** d); }
       if (k === '(' || k === '[') { const g = r.abs; r.abs = 0; const a = suma(); if (ve() === ']') i++; else come(')'); r.abs = g; return a; } if (k === '{') { i--; return sub(grupo()); }
       if (k === '|') { r.abs = 1; const a = suma(); r.abs = 0; come('|'); return fn('abs', a); }
@@ -116,10 +117,11 @@
   /** Busca un error conocido que explique que alguien escribiera «l» al derivar «f». */
   function errorDe(f, l, ok) { for (const t in ERR) { const { r, c } = conError(f, t, 1e9); for (let k = -1; k < Math.min(c, 8); k++) { let q; try { q = conError(f, t, k).r; } catch (e) { continue; } if (!si(q, ok) && si(q, l)) return t; } if (r === null) return null; } return null; }
   function queFalla(f, l, G1) {
+    for (const q of f.t === '+' ? f.a : [f]) if (A.tiene(q) && (q.t === '^' ? [q] : q.t === '*' ? q.a : []).some((k) => k.t === '^' && k.e.t === 'n' && k.e.p < 0 && A.tiene(k.b)) && si(l, mas(G1, por(n(-2), M.der(q))))) return `Revisa el signo al derivar ${M.html(q)}: el exponente es negativo, y al bajarlo a multiplicar cambia el signo.`;
     const t = errorDe(f, l, G1); if (t) return ERR[t]; if (si(l, f)) return 'Copiaste la función, pero todavía no la has derivado.'; if (si(l, neg(G1))) return 'Todo está bien menos el signo: tu línea es la opuesta de la correcta.';
     if (si(l, M.der(G1))) return 'Esa es la segunda derivada: derivaste una vez de más.'; const q = igual(M.divide(l, G1), M.divide(enX(l, n(13, 10)), enX(G1, n(13, 10)))); if (q.r === 'si' && !es(l, 0)) { const v = M.val(M.divide(l, G1), 1.3); if (Number.isFinite(v) && Math.abs(v) > 1e-9) return `Tu línea es ${N(v)} veces la correcta: revisa los coeficientes.`; }
     const P1 = M.poli(M.limpia(l)), P2 = M.poli(M.limpia(G1)); if (P1 && P2) { const d = []; for (let i = 0; i < Math.max(P1.length, P2.length); i++) { const a = P1[i] ? P1[i].p / P1[i].q : 0, b = P2[i] ? P2[i].p / P2[i].q : 0; if (Math.abs(a - b) > 1e-9) d.push(i); } if (d.length && d.length < 3) return `Revisa ${d.length > 1 ? 'los términos' : 'el término'} ${d.map((i) => (i === 0 ? 'sin x' : i === 1 ? 'con x' : `con x<sup>${i}</sup>`)).reverse().join(' y ')}.`; }
-    if (f.t === '+') for (const s of f.a) { const resto = mas(l, neg(mas(...f.a.filter((z) => z !== s).map(M.der)))), e = errorDe(s, resto, M.der(s)); if (e) return `En el término ${M.html(s)}: ${ERR[e]}`; } return null;
+    if (f.t === '+') for (const s of f.a) { const resto = mas(l, neg(mas(...f.a.filter((z) => z !== s).map(M.der)))), e = errorDe(s, resto, M.der(s)); if (e) return `En el término ${M.html(s)}: ${ERR[e]}`; if (A.tiene(s) && si(resto, neg(M.der(s)))) return `Revisa el signo al derivar el término ${M.html(s)}.`; } return null;
   }
 
   // ------------------------------------------------------------ Revisión de cada tipo de ejercicio
@@ -215,11 +217,12 @@
 
   /** revisar(tipo, enunciado, líneas): { error } o { res: [{ e, t, fin }], fin }. e: ok, mal, nota o vacia. */
   function revisar(tipo, en, lineas) {
-    const t = TIPOS[tipo]; let S; try { S = t.prepara(en); } catch (e) { return { error: texto(e), res: [] }; } let pre = null, fin = false; const res = lineas.map((s) => { if (!String(s).trim()) return { e: 'vacia', t: '' }; let r; try { const T = trozos(s), P = parte(T, ['=', '\\approx']).map((p) => p); r = t.linea(P, S, pre, T); } catch (e) { r = { e: 'nota', t: texto(e) }; } if (r.e !== 'nota') pre = r; if (r.fin && r.e === 'ok') fin = true; return r; }); return { res, fin: fin && !!pre && pre.e === 'ok', S };
+    const t = TIPOS[tipo]; let S; try { S = t.prepara(en); } catch (e) { return { error: texto(e), res: [] }; } let pre = null, fin = false; const res = lineas.map((s) => { if (!String(s).trim()) return { e: 'vacia', t: '' }; let r; try { const T = trozos(s), P = parte(T, ['=', '\\approx']).map((p) => p); r = t.linea(P, S, pre, T, s); } catch (e) { r = { e: 'nota', t: texto(e) }; } if (r.e !== 'nota') pre = r; if (r.fin && r.e === 'ok') fin = true; return r; }); return { res, fin: fin && !!pre && pre.e === 'ok', S };
   }
   const texto = (e) => (e instanceof Aviso ? (e.tipo === 'cero' ? '0/0 es una forma indeterminada, no un valor.' : e.tipo === 'entre0' ? 'Hay una división entre cero.' : e.message) : /[áéíóúñ]|No |Las /.test(e.message) && !/undefined|function/.test(e.message) ? e.message : 'No pude leer esta línea. Revisa cómo está escrita.');
   const pistas = (tipo, en) => { try { return TIPOS[tipo].pistas(TIPOS[tipo].prepara(en)); } catch (e) { return []; } };
   /** Valor de una respuesta escrita como expresión: 3/4, √2, 2π, e^2. */
   const valor = (t) => { try { const a = M.leer(t); if (A.tiene(a)) return NaN; return M.val(a, 0); } catch (e) { return NaN; } };
   CALC.revisor = { TIPOS, revisar, pistas, tex, valor, igual, trozos, arbol: (s, c) => arbol(trozos(s), c) };
+  CALC.revisor.util = { arbol, parte, cambia, letras, letra, neg, queFalla, si, sols, falla, texto, algebra, OK, MAL, NOTA };
 })(typeof window !== 'undefined' ? window : globalThis);
