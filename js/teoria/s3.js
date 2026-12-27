@@ -44,6 +44,28 @@
     fuentes: ['stewart', 'larson', 'openstax'],
   };
 
+  T.superior = {
+    teoria: [
+      { t: 'Derivadas sucesivas', p: R`La derivada de $f'$ es la segunda derivada $f''$, y así sucesivamente. Cada una mide la razón de cambio de la anterior, y sus unidades se dividen otra vez entre las de la variable.`, ec: R`f''(x)=\frac{d^2y}{dx^2},\qquad f^{(n)}(x)=\frac{d^{\,n}y}{dx^{n}}` },
+      { t: 'Posición, velocidad y aceleración', p: R`Si $s(t)$ es la posición de un objeto que se mueve sobre una recta, su velocidad es la primera derivada y su aceleración, la segunda.`, ec: R`v(t)=s'(t),\qquad a(t)=v'(t)=s''(t)` },
+      { t: 'Cuándo aumenta la rapidez', p: R`La rapidez es el valor absoluto de la velocidad. Aumenta cuando $v$ y $a$ tienen el mismo signo y disminuye cuando tienen signos contrarios.`, ec: R`\frac{d\,|v|}{dt}=\frac{v}{|v|}\,a\qquad (v\neq0)` },
+      { t: 'Desplazamiento y distancia recorrida', p: R`El desplazamiento es la diferencia entre la posición final y la inicial. Para hallar la distancia recorrida se separa el movimiento en los instantes $t_i$ en que la velocidad cambia de signo y se suman los valores absolutos.`, ec: R`d=\sum_i\,|s(t_{i+1})-s(t_i)|\ \ge\ |s(t_f)-s(t_0)|` },
+      { t: 'Fórmulas de orden n', p: 'Al derivar varias veces aparecen patrones que se demuestran por inducción.', ec: [R`\left(e^{ax}\right)^{(n)}=a^n\,e^{ax}`, R`(\sen ax)^{(n)}=a^n\,\sen\left(ax+\frac{n\pi}{2}\right)`, R`\left(\frac{1}{x+a}\right)^{(n)}=\frac{(-1)^n\,n!}{(x+a)^{n+1}}`] },
+      { t: 'Oscilación amortiguada', p: R`La función $z(t)=A\,e^{-kt}\cos\omega t$ describe un nivel que oscila y se atenúa. Cumple una ecuación diferencial en la que intervienen sus dos primeras derivadas.`, ec: R`z''+2k\,z'+(k^2+\omega^2)\,z=0` },
+    ],
+    supuestos: [
+      R`En el lanzamiento vertical no se considera la resistencia del aire, y $g=9{,}8$ m/s². El movimiento termina cuando el objeto llega al suelo.`,
+      'El nivel del tanque y la oscilación son funciones ilustrativas. En un sistema hidráulico real la fricción no es proporcional a la velocidad y el decaimiento no es exactamente exponencial.',
+      'Las flechas de la escena indican el sentido y, de forma aproximada, la magnitud de cada derivada. Sus longitudes no se comparan entre sí.',
+    ],
+    preguntas: [
+      ['¿Puede ser cero la velocidad sin que lo sea la aceleración?', R`Sí. En el punto más alto de un lanzamiento vertical la velocidad es cero y la aceleración sigue siendo −9,8 m/s².`],
+      [R`Un objeto tiene $v=-3$ m/s y $a=-2$ m/s². ¿Está frenando?`, 'No. Se mueve en sentido negativo y su rapidez aumenta, porque la velocidad y la aceleración tienen el mismo signo.'],
+      ['¿Qué informa la segunda derivada del nivel de un tanque de sección constante?', R`Si el caudal neto está aumentando o disminuyendo: como $Q=A\,h'$, resulta $h''=\frac1A\cdot\frac{dQ}{dt}$.`],
+    ],
+    fuentes: ['stewart', 'larson', 'openstax'],
+  };
+
   T.extremos = {
     teoria: [
       { t: 'Extremos y puntos críticos', p: R`Una función continua en un intervalo cerrado y acotado alcanza un máximo y un mínimo absolutos (teorema de Weierstrass). Si un extremo está en el interior y la función es derivable ahí, su derivada es cero (teorema de Fermat).`, ec: R`c\ \text{ es crítico si }\ f'(c)=0\ \text{ o }\ f'(c)\ \text{no existe}` },

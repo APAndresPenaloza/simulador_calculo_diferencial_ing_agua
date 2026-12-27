@@ -137,6 +137,7 @@ footer { padding: 18px 16px 34px; color: var(--tinta2); font-size: .9rem; border
 @media (min-width: 900px) { #referencias { padding: 36px 24px 48px; } }
 @media (min-width: 1180px) { .teoria, #fuentes { grid-column: 1 / -1; } } @media (min-width: 1800px) { .teoria .cuerpo { columns: 2; column-gap: 48px; } }
 .btn-pan { min-height: 44px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--pri); background: transparent; color: var(--pri); font-weight: 600; } .btn-pan:hover { background: var(--velo); } .btn-pan[disabled] { opacity: .5; cursor: default; }
+.mini { min-height: 36px; padding: 3px 12px; font-size: .92rem; } .mini[aria-pressed='true'] { background: var(--pri); color: var(--sobre); }
 #panel table { width: 100%; margin-top: 8px; } #panel td, #panel th { padding: 5px 8px 5px 0; }
 /* Simulacro */
 #simulacro { padding: 28px 16px 48px; max-width: 860px; display: grid; gap: 22px; } #simulacro h1 { font-size: 2rem; line-height: 1.1; } #simulacro > p { max-width: 66ch; color: var(--tinta2); }

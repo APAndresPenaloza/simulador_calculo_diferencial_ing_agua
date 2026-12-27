@@ -49,7 +49,7 @@
     $('unidad').textContent = m.unidad ? `Unidad ${m.unidad.replace('U', '')}` : m.grupo === 'comp' ? 'Tema complementario, fuera del programa' : ''; $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
     $('casos').innerHTML = (m.escenarios || []).map(([n], i) => `<button type="button" data-caso="${i}">${rico(n)}</button>`).join('');
     $('ojo').innerHTML = m.ojo ? `<h2>Error común</h2><p>${rico(m.ojo)}</p>` : ''; retoAct = null; $('reto').innerHTML = '';
-    pintarControles(); calcular(true); if (m.reto) nuevoReto(); fundamento(m);
+    pintarControles(); calcular(true); if (CALC.nivelesDe(m).length) nuevoReto(); fundamento(m);
     if (otro) { G.scrollTo(0, 0); $('ficha').scrollTop = 0; }
   }
 
@@ -67,7 +67,7 @@
     }).join('');
   }
   const pct = (c) => { const v = aPos(c, p[c.id]); return c.log ? v / 10 : ((v - c.min) / (c.max - c.min)) * 100; };
-  function reflejar() { for (const c of M.controles) { const n = document.querySelector(`[data-n="${c.id}"]`), s = document.querySelector(`[data-r="${c.id}"]`); if (n && document.activeElement !== n) n.value = ver(c, p[c.id]); if (s) { s.value = aPos(c, p[c.id]); s.style.setProperty('--k', pct(c) + '%'); s.setAttribute('aria-valuetext', `${ver(c, p[c.id])} ${F.plano(c.un || '')}`); } } }
+  function reflejar() { for (const c of M.controles) { if (c.tipo === 'lista') { const l = document.querySelector(`select[data-c="${c.id}"]`); if (l && l.value !== String(p[c.id])) l.value = p[c.id]; continue; } const n = document.querySelector(`[data-n="${c.id}"]`), s = document.querySelector(`[data-r="${c.id}"]`); if (n && document.activeElement !== n) n.value = ver(c, p[c.id]); if (s) { s.value = aPos(c, p[c.id]); s.style.setProperty('--k', pct(c) + '%'); s.setAttribute('aria-valuetext', `${ver(c, p[c.id])} ${F.plano(c.un || '')}`); } } }
   function eventos() {
     const f = $('controles'), ctl = (id) => M.controles.find((c) => c.id === id); f.onsubmit = (e) => e.preventDefault();
     f.addEventListener('input', (e) => {
@@ -114,7 +114,7 @@
   // ---------------------------------------------------------------- Fundamento teórico, supuestos, preguntas y fuentes
   const BIB = () => CALC.BIBLIO || {}, FUN = (m) => (CALC.TEORIA || {})[m.id] || {}, X = CALC.conTex;
   function fundamento(m) {
-    const { teoria: t = [], supuestos: s = [], preguntas: q = [], fuentes = [] } = FUN(m), f = fuentes.filter((k) => BIB()[k]);
+    const { teoria: t = [], supuestos: s = [], preguntas: q = [], fuentes = [] } = FUN(m), f = fuentes.filter((k) => BIB()[k]).sort((a, b) => F.plano(BIB()[a]).localeCompare(F.plano(BIB()[b]), 'es'));
     $('teoria').innerHTML = t.length ? `<h2>Fundamento teórico</h2><div class="cuerpo">${t.map((x) => `<section class="tema"><h3>${X(x.t)}</h3>${[].concat(x.p).map((y) => `<p>${X(y)}</p>`).join('')}${x.ec ? [].concat(x.ec).map((e) => `<div class="gen">${CALC.texLargo(e)}</div>`).join('') : ''}${x.d ? `<p class="donde">${X(x.d)}</p>` : ''}</section>`).join('')}</div>` : '';
     $('supuestos').innerHTML = s.length ? `<h2>Supuestos y límites del modelo</h2><ul class="lista">${s.map((x) => `<li>${X(x)}</li>`).join('')}</ul>` : '';
     $('preguntas').innerHTML = q.length ? `<h2>Preguntas de análisis</h2><ol class="lista">${q.map(([x, y]) => `<li>${X(x)}<details><summary>Ver respuesta</summary><p>${X(y)}</p></details></li>`).join('')}</ol>` : '';
