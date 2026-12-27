@@ -24,7 +24,7 @@
     for (const s in def) crudo[s] = leeS(def[s], P.sim0);
     const exp = (s) => ast[s] || (ast[s] = crudo[s] ? cambia(crudo[s], (z) => (z.t === 'c' && crudo[z.s] ? exp(z.s) : null)) : letra(s)); Object.keys(P.sim).forEach(exp);
     const cd = (s, u, k) => { const q = `${s}|${u}|${k}`; return pc[q] || (pc[q] = k ? par(cd(s, u, k - 1), u) : ast[s]); }, cp = (s, q) => pc[`${s}·${q}`] || (pc[`${s}·${q}`] = par(crudo[s], q)), v0 = (a) => M.val(a, 0);
-    W.ast = ast; W.crudo = crudo; W.cd = cd; W.cte = (s) => !letras(ast[s]).size;
+    W.ast = ast; W.crudo = crudo; W.cd = cd; W.cte = (s) => !letras(ast[s]).size; W.exactas = Object.keys(ast).filter(W.cte).map((s) => Math.abs(v0(ast[s]))).filter((v) => v > 0);
     W.en = (L) => { Object.assign(ENV, L); for (const s in ast) if (!(s in L)) ENV[s] = v0(ast[s]); };
     /** Rapidez de cada letra a partir de la de las libres; las de «cte» se toman como quietas (error típico). */
     W.tasas = (B, esc) => { const o = { ...B }, e = {}; for (const s in B) e[s] = Math.abs(B[s]); const ta = (s) => { if (s in o) return o[s]; o[s] = 0; e[s] = 0; if (!crudo[s] || (alt.cte || []).includes(s)) return 0; let v = 0, w = 0; for (const q of letras(crudo[s])) { const c = v0(cp(s, q)); v += c * ta(q); w += Math.abs(c) * (e[q] || 0); } e[s] = w; return (o[s] = v); }; for (const s in P.sim) ta(s); if (alt.tasa) for (const s in alt.tasa) o[s] = alt.tasa[s](o, ENV); return esc ? e : o; };
@@ -84,22 +84,31 @@
   /** Una igualdad o cadena de igualdades: { l: [{a, dec, nd}], op, vars, obj, der, ev, raro }. */
   function pieza(T, S) {
     const { P } = S, seg = parte(T, Object.keys(REL)), v0 = new Set(T.filter((k) => k in P.sim && !S.W.cte(k) && k !== P.obj)), w0 = P.tipo === 'raz' ? 't' : P.tipo === 'opt' && v0.size === 1 ? [...v0][0] : P.libre[0];
-    const Z = { l: [], op: seg.slice(1).map((g) => REL[g.sep]), der: [], ev: [], pend: false };
+    const Z = { l: [], op: seg.slice(1).map((g) => REL[g.sep]), der: [], ev: [], pend: false }, vr = {};
+    // Decimales que pueden venir de un redondeo: todos menos los datos del enunciado, también en otra unidad, y las constantes exactas. con(j) es la pieza con el decimal j movido una unidad de su última cifra
+    Z.dud = T.map((k, j) => j).filter((j) => /\.\d/.test(T[j]) && !esDato(P, Number(T[j])) && !S.W.exactas.some((v) => Math.abs(v - Number(T[j])) < 1e-9 * v)); Z.con = (j) => vr[j] || (vr[j] = pieza(T.map((k, i) => (i === j ? U.unaMas(k) : k)), S));
     for (const g of seg) { const t = traduce(g, S, w0), a = U.arbol(t.T, { sim: S.sim }), lt = g.filter((k) => k !== '{' && k !== '}'), num = lt.length <= 2 && /^[\d.]+$/.test(lt[lt.length - 1] || '') && (lt.length === 1 || lt[0] === '-'); Z.der.push(...t.der); Z.ev.push(...t.ev); Z.pend = Z.pend || t.pend; Z.l.push({ a: a.a, dec: a.dec || t.dec, nd: num ? (lt[lt.length - 1].split('.')[1] || '').length : null, T: lt }); }
     const L = new Set(); Z.l.forEach((x) => letras(x.a).forEach((k) => L.add(k))); Z.L = L; Z.raro = [...L].filter((k) => !(k in P.sim) && !/^[∂@]/.test(k)); return Z;
   }
+
+  /** ¿El número es un dato del enunciado, su mitad o su doble, o el mismo dato en otra unidad? */
+  const VEZ = [1, 2, 4, 10, 100, 1000, 1e4, 1e6], TIEMPO = [60, 3600, 0.06, 0.6, 3.6], esDato = (P, v) => Object.entries(P.d).some(([c, x]) => typeof x === 'number' && x && [...VEZ, ...(/^[QqESvG]$/.test(c) ? TIEMPO : [])].some((k) => Math.abs(v - x * k) < 1e-9 * Math.abs(v) || Math.abs(v - x / k) < 1e-9 * Math.abs(v)));
 
   // ------------------------------------------------------------ ¿Se cumple?
   const pon = (W, st, Z) => { ESC = {}; W.en(st.L); for (const d of Z.der) { ENV[d.q] = W.d(d.s, d.w, d.k, st.B); ESC[d.q] = W.esc(d.s, d.w, d.k, st.B); } for (const e of Z.ev) { const [v, c] = W.ev(e); ENV[e.q] = v; ESC[e.q] = c; } };
   const quita = (W, Z) => { for (const s in W.ast) delete ENV[s]; for (const d of [...Z.der, ...Z.ev]) delete ENV[d.q]; ESC = {}; };
   const cifras = (x) => { const m = String(x.T[x.T.length - 1]).replace('.', '').replace(/^0+/, ''); return m.length; };
+  /** Cuánto puede cambiar la diferencia entre los lados i e i + 1 por una unidad en la última cifra de cada decimal dudoso. */
+  function margen(W, st, Z, i) { const F = (Q) => { pon(W, st, Q); const v = M.val(Q.l[i].a, 0) - M.val(Q.l[i + 1].a, 0); quita(W, Q); return v; }, f0 = F(Z); return Z.dud.reduce((t, j) => { const v = Math.abs(F(Z.con(j)) - f0); return t + (Number.isFinite(v) ? v : 0); }, 0); }
   /** Compara dos lados en unos estados: 'si', 'red' (con redondeo), 'no' o 'nose'. */
   function prueba(W, sts, Z, i) {
+    const { P } = W;
     const x = Z.l[i], y = Z.l[i + 1], op = Z.op[i], dec = x.dec || y.dec || op === '≈'; let ok = 0, red = false, mal = null;
     for (const st of sts) {
-      pon(W, st, Z); const p = M.val(x.a, 0), q = M.val(y.a, 0); if (!Number.isFinite(p) || !Number.isFinite(q)) continue; const e = Math.max(escala(x.a), escala(y.a)), d = Math.abs(p - q), k = y.nd !== null ? y : x.nd !== null ? x : null;
+      pon(W, st, Z); const p = M.val(x.a, 0), q = M.val(y.a, 0); if (!Number.isFinite(p) || !Number.isFinite(q)) continue; const e = Math.max(escala(x.a), escala(y.a)), d = Math.abs(p - q), k = y.nd !== null ? y : x.nd !== null ? x : null, otro = k === y ? x : y, suelta = k && otro.a.t === 'c'; // suelta: una letra o un valor igual a un número
       if (op !== '=' && op !== '≈') { const s = p - q, c = Math.abs(s) <= 1e-9 * e; if (op === '<' ? s < 0 && !c : op === '>' ? s > 0 && !c : op === '≤' ? s < 0 || c : s > 0 || c) ok++; else { mal = { st, p, q }; break; } continue; }
-      if (d <= 1e-7 * e + 1e-13) ok++; else if (dec && d <= 0.012 * e) { ok++; red = true; } else if (k && cifras(k) >= 2 && d <= 0.51 * 10 ** -k.nd && (k.nd > 0 || d <= 0.02 * e)) { ok++; red = true; } else { mal = { st, p, q }; break; }
+      if (d <= 1e-7 * e + 1e-13) { ok++; continue; } let vale = k && (cifras(k) >= 2 || op === '≈') && d <= 0.51 * 10 ** -k.nd && (k.nd > 0 || d <= 0.02 * e) && (suelta || !letras(otro.a).size || !Object.values(P.d).includes(Number(k.T[k.T.length - 1]))) || (dec && suelta && otro.a.s[0] !== '@' && d <= 0.012 * e);
+      if (!vale && dec && d <= 0.05 * e) { const m = margen(W, st, Z, i); vale = d <= 0.55 * m && d <= 0.03 * e; pon(W, st, Z); if (!vale) { mal = { st, p, q, cerca: d <= 0.55 * m ? 'grueso' : d <= 0.012 * e && d <= 1.1 * m ? 'casi' : '' }; break; } } if (vale) { ok++; red = true; } else { mal = { st, p, q }; break; }
     }
     quita(W, Z); return mal ? { r: 'no', mal } : ok ? { r: red ? 'red' : 'si' } : { r: 'nose' };
   }
@@ -114,20 +123,21 @@
     const L2 = [...letras(Z.l[i].a), ...letras(Z.l[i + 1].a)]; if (!L2.length) { const r = prueba(W, [{ L: Object.fromEntries(W.P.libre.map((q) => [q, 1])), B: {} }], Z, i); return r.r === 'no' ? { n: null, ...r, cuenta: true } : { n: 'num', ...r }; }
     if (identidad(Z, i)) return { n: 'iden', r: 'si' }; const E = estados(W), { P } = W, va = [...new Set(L2)].filter((k) => k in P.sim && !W.cte(k) && k !== P.obj).length, de = L2.some((k) => /^[∂@]/.test(k)), ob = L2.includes(P.obj); let pri = null;
     // Una fórmula (derivada, función objetivo o modelo) tiene que cumplirse siempre, no solo en un punto
-    const formula = va && ((P.tipo !== 'raz' && de) || (P.tipo === 'mod' && ob));
-    for (const k of ['gen', 'dat', 'esp', 'esp2']) { if (!E[k].length || (formula && k !== 'gen') || (k === 'esp2' && (va !== 1 || de || ob))) continue; const l = k === 'esp' || k === 'esp2' ? E[k] : null; if (l) { for (let j = l.length - 1; j >= 0; j--) { const r = prueba(W, [l[j]], Z, i); if (r.r === 'si' || r.r === 'red') return { n: k, j, ...r, ult: j === l.length - 1 }; if (!pri) pri = r; } } else { const r = prueba(W, E[k], Z, i); if (r.r === 'si' || r.r === 'red') return { n: k, ...r }; if (!pri || (pri.r === 'nose' && r.r === 'no')) pri = r; } }
-    return { n: null, ...pri };
+    const formula = va && ((P.tipo !== 'raz' && de) || (P.tipo === 'mod' && ob)); let cerca = '';
+    for (const k of ['gen', 'dat', 'esp', 'esp2']) { if (!E[k].length || (formula && k !== 'gen') || (k === 'esp2' && (va !== 1 || de || ob))) continue; const l = k === 'esp' || k === 'esp2' ? E[k] : null; if (l) { for (let j = l.length - 1; j >= 0; j--) { const r = prueba(W, [l[j]], Z, i); if (r.r === 'si' || r.r === 'red') return { n: k, j, ...r, ult: j === l.length - 1 }; if (!pri) pri = r; cerca = cerca || (r.mal && r.mal.cerca); } } else { const r = prueba(W, E[k], Z, i); if (r.r === 'si' || r.r === 'red') return { n: k, ...r }; if (!pri || (pri.r === 'nose' && r.r === 'no')) pri = r; cerca = cerca || (r.mal && r.mal.cerca); } }
+    return { n: null, ...pri, cerca };
   }
 
   // ------------------------------------------------------------ Qué significa una línea correcta
   const REDO = ' El redondeo está bien; mientras puedas, deja fracciones y raíces exactas.';
   const enH = (s) => (s === 'θ' ? 'θ' : `<i>${s.replace(/_(.+)$/, '<sub>$1</sub>')}</i>`), dH = (s, w) => M.frac(`<i>d</i>${enH(s)}`, `<i>d</i>${enH(w)}`), lista = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`);
+  const es0 = (a) => a.t === 'n' && a.p === 0;
   function significado(S, Z, ns) {
     const { P, W } = S, et = new Set(), o = []; let fin = false, aviso = false, aisl = false;
     ns.forEach((q, i) => {
       const x = Z.l[i], y = Z.l[i + 1], Ls = new Set([...letras(x.a), ...letras(y.a)]), der = Z.der.filter((d) => Ls.has(d.q)), ev = Z.ev.filter((d) => Ls.has(d.q)), V = [...Ls].filter((k) => k in P.sim && !W.cte(k) && k !== P.obj), ob = Ls.has(P.obj), k2 = [...der, ...ev].some((d) => d.k === 2), k1 = der.filter((d) => d.k === 1), des = ['=', '≈'].includes(Z.op[i]);
       const uno = (a, b) => a.a.t === 'c' && a.a.s in P.sim && [...letras(b.a)].every((k) => k in P.sim && W.cte(k)), sola = uno(x, y) ? x.a.s : uno(y, x) ? y.a.s : null, dsola = x.a.t === 'c' && x.a.s[0] === '∂' && [...letras(y.a)].every((k) => k in P.sim && W.cte(k)) ? Z.der.find((d) => d.q === x.a.s) : null; if (sola || dsola) aisl = true;
-      const d2 = [...Z.der, ...Z.ev].some((d) => d.k === 2); if (P.tipo === 'opt' && !des && d2 && q.n !== 'esp2') { et.add('just'); return o.push([9, `Correcta: con ese signo, el punto crítico es un ${P.sen === 'min' ? 'mínimo' : 'máximo'}.`]); }
+      const d2 = [...Z.der, ...Z.ev].some((d) => d.k === 2); if (P.tipo === 'opt' && !des && d2 && q.n !== 'esp2') { if (![x, y].some((z) => es0(z.a))) { aviso = true; return o.push([9, 'Es cierto, pero el criterio compara la segunda derivada con 0. Escribe si es mayor o menor que 0.']); } et.add('just'); return o.push([9, `Correcta: con ese signo, el punto crítico es un ${P.sen === 'min' ? 'mínimo' : 'máximo'}.`]); }
       if (q.n === 'num') return o.push([0, 'La cuenta está bien.']); if (q.n === 'iden') { if (Z.pend && P.tipo !== 'raz' && P.obj) { const w = V[0] || P.libre[0]; let ig = true; for (const st of estados(W).gen.slice(0, 4)) { pon(W, st, Z); const a = M.val(y.a, 0), b = W.d(P.obj, w, 1, st.B); if (Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) ig = false; } quita(W, Z); if (ig) { ['restr', 'obj', 'una', 'der'].forEach((e) => et.add(e)); return o.push([7, 'Correcta: esa es la derivada. Ahora iguálala a cero.']); } } return o.push([1, 'Correcta: es la misma expresión, escrita de otra forma.']); }
       if (P.tipo === 'opt') {
         if (q.n === 'esp2') { aviso = true; return o.push([5, `Es solución de ${dH(P.obj, V[0] || P.libre[0])} = 0, pero no sirve: ${P.fuera}`]); }
@@ -167,7 +177,9 @@
   const seCumple = (W, Z, siempre) => { let g = false; for (let i = 0; i < Z.op.length; i++) { const q = nivel(W, Z, i); if (!q.n || (siempre && q.n === 'esp') || q.n === 'esp2') return null; if (!['num', 'iden'].includes(q.n)) g = true; } return g; };
   function diagnostica(S, Z, ns) {
     const { P, W } = S, i = ns.findIndex((q) => !q.n), q = ns[i], x = Z.l[i], y = Z.l[i + 1], des = ['=', '≈'].includes(Z.op[i]); if (q.r === 'nose') return NOTA('No pude comprobar esta línea. Revisa cómo está escrita.');
+    if (q.cerca) return NOTA(q.cerca === 'casi' ? 'Casi: un decimal no está bien redondeado. Repite la cuenta con más cifras.' : 'El redondeo es demasiado grueso para comprobar esta línea. Deja la fracción o escribe más decimales.');
     if (q.cuenta) return MAL(des ? `Esa cuenta no da: el lado izquierdo vale ${N(q.mal.p, 5)} y el derecho ${N(q.mal.q, 5)}.` : 'Esa desigualdad no es cierta.');
+    if (des && [[x, y], [y, x]].some(([a, b]) => a.a.t === 'c' && a.a.s[0] !== '@' && !letras(b.a).size) && estados(W).esp.some((st) => { pon(W, st, Z); const a = M.val(x.a, 0), b = M.val(y.a, 0); quita(W, Z); return Math.abs(a - b) <= 0.012 * Math.max(Math.abs(a), Math.abs(b)); })) return NOTA('Está muy cerca del valor correcto, pero redondeaste antes de tiempo. Repite la cuenta con más decimales.');
     const Ls = new Set([...letras(x.a), ...letras(y.a)]), der = Z.der.filter((d) => Ls.has(d.q)), V = [...Ls].filter((k) => k in P.sim && !W.cte(k)), dif = [...Z.L].filter((k) => /^[∂@]/.test(k) || (k in P.sim && !W.cte(k))).length;
     const enMundo = (j) => { const m = P.mut[j]; m.W = m.W || mundo(P, m); try { return seCumple(m.W, Z, dif > 1); } catch (e) { return null; } }, orden = P.mut.map((_, j) => j).sort((a, b) => (der.length ? (P.mut[b].cte ? 1 : 0) - (P.mut[a].cte ? 1 : 0) : 0) || a - b);
     for (const j of orden) if (S.mv[j] && S.mv[j] !== S.nl && enMundo(j)) return MAL(`Este paso está bien hecho, pero arrastra el error de la línea ${S.mv[j]}.`, { arr: true });
@@ -208,10 +220,10 @@
       for (const g of gr) {
         const Z = pieza(g, S); if (Z.l.length < 2) { if (Z.raro.length) return raras(S, Z.raro); parc.push(NOTA(`Escribe la igualdad completa, por ejemplo ${enH(P.obj || P.pide[0].s)} = …`)); continue; }
         if (Z.raro.length) { const c = Z.l[0].T; if (Z.l.length === 2 && c.length === 1 && Z.raro.length === 1 && Z.raro[0] === c[0] && /^[a-zA-Z]$/.test(c[0]) && !parecida(P, c[0])) { S.sim[c[0]] = Z.l[1].a; parc.push(NOTA(`Anotado: ${enH(c[0])} = ${letras(Z.l[1].a).size ? M.html(Z.l[1].a) : N(M.val(Z.l[1].a, 0), 6)}.`)); continue; } return raras(S, Z.raro); }
-        const ns = Z.op.map((_, i) => nivel(W, Z, i)); if (ns.some((q) => !q.n)) { parc.push(diagnostica(S, Z, ns)); continue; } const r = significado(S, Z, ns); parc.push({ ...(r.aviso ? NOTA(r.t) : OK(r.t)), et: r.et, fin: r.fin, desc: ns.some((q) => q.n === 'esp2') });
+        const ns = Z.op.map((_, i) => nivel(W, Z, i)); if (ns.some((q) => !q.n)) { parc.push(diagnostica(S, Z, ns)); continue; } const r = significado(S, Z, ns); parc.push({ ...(r.aviso ? NOTA(r.t) : OK(r.t)), et: r.et, fin: r.fin, desc: ns.some((q) => q.n === 'esp2'), v: Z.l[0].a.t === 'c' ? Z.l[0].a.s : '' });
       }
       // Varias soluciones de una misma ecuación: basta que esté la que sirve y que las demás también anulen la derivada
-      if (gr.length > 1 && parc.some((q) => q.desc) && parc.every((q) => q.e === 'ok' || q.desc)) { const b = parc.find((q) => q.e === 'ok'); if (b) { sal.push({ ...b, t: `Correcta: son las soluciones de ${dH(P.obj, P.libre[0])} = 0. ${P.fuera ? `Solo sirve una: ${P.fuera}` : ''}` }); continue; } }
+      if (gr.length > 1 && parc.some((q) => q.desc) && parc.every((q) => (q.e === 'ok' || q.desc) && q.v && q.v === parc[0].v)) { const b = parc.find((q) => q.e === 'ok'); if (b) { sal.push({ ...b, t: `Correcta: son las soluciones de ${dH(P.obj, P.libre[0])} = 0. ${P.fuera ? `Solo sirve una: ${P.fuera}` : ''}` }); continue; } }
       if (pm >= 0 && parc.some((q) => q.e === 'ok') && parc.some((q) => q.e !== 'ok')) { sal.push(parc.find((q) => q.e === 'ok')); continue; } sal.push(...parc);
     }
     if (!sal.length) return NOTA('Escribe una igualdad.'); const mal = sal.find((q) => q.e === 'mal'); if (mal) return mal; sal.forEach((q) => q.e === 'ok' && (q.et || []).forEach((e) => S.et.add(e))); const b = sal.filter((q) => q.e === 'ok'); return b.length ? { ...b[b.length - 1], fin: b.some((q) => q.fin) } : sal[0];
@@ -249,6 +261,6 @@
   const tipo = (nom, t) => ({ nom, planteo: t, campos: [], prepara, linea(P_, S, pre, T, s) { S.pre = pre; const r = linea(S, s); return r; }, pistas: (S) => S.P.sol(S.P.d).map(([e, t2, x]) => `<b>${(etapas(S.P).find((q) => q[0] === e) || ['', ''])[1]}.</b> ${t2}${x ? ` $$${x}$$` : ''}`) });
   R.TIPOS.opt = tipo('Optimización', 'opt'); R.TIPOS.raz = tipo('Razones de cambio', 'raz'); R.TIPOS.mod = tipo('Modelos matemáticos', 'mod');
   /** Datos de un problema al azar de ese tipo y nivel. */
-  const nuevo = (t, niv, z, no) => { let l = Object.entries(S0.PROB).filter(([, p]) => p.tipo === t && p.niv === niv).map(([k]) => k); if (l.length > 1) l = l.filter((k) => k !== no); if (!l.length) l = Object.entries(S0.PROB).filter(([, p]) => p.tipo === t).map(([k]) => k); const id = z.de(l); return { id, d: S0.PROB[id].azar(z) }; };
+  const nuevo = (t, niv, z, no) => { let l = Object.entries(S0.PROB).filter(([, p]) => p.tipo === t && p.niv === niv).map(([k]) => k); if (l.length > 1) l = l.filter((k) => k !== no); if (!l.length) l = Object.entries(S0.PROB).filter(([, p]) => p.tipo === t).map(([k]) => k); const id = z.de(l); let d; for (let i = 0; i < 40; i++) { d = S0.PROB[id].azar(z); if (!Object.entries(d).some(([k, x]) => x === 1 || (k === 'D' && x === 2))) break; } return { id, d }; }; // con un dato igual a 1 no se distingue h² de h³
   Object.assign(S0, { arma, mundo, estados, pedidas, respuesta, etapas, nuevo, prepara, UN, OPC, RAZON, enH, dH });
 })(typeof window !== 'undefined' ? window : globalThis);
