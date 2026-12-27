@@ -41,14 +41,14 @@ test('derivada exacta frente a derivada numérica', () => { for (const s of ['x^
 // ------------------------------------------------------------ Revisor de procedimientos
 const LINEAS = [
 ['derivar',{f:'x^2\\sin(x)'},[['2x\\cos(x)','mal',/producto no es/],['2x\\sin(x)+x^2\\cos(x)','ok'],["f'(x)=x(2\\sin x+x\\cos x)",'ok'],['2x\\sin x','mal',/falta un término/],['2x\\operatorname{sen}(x)-x^2\\cos(x)','mal',/suman|signo/],['\\frac{d}{dx}(x^2)\\sin x+x^2\\frac{d}{dx}(\\sin x)','ok',/Falta/],['(x^2)\'\\sin(x)+x^2(\\sin x)\'','ok',/Falta/]]],
-['derivar',{f:'(2x-1)^5'},[['5(2x-1)^4','mal',/adentro/],['10(2x-1)^4','ok'],['5(2x-1)^4\\cdot2','ok'],['10(2x-1)^5','mal'],['10\\left(2x-1\\right)^{4}+1','mal']]],
+['derivar',{f:'(2x-1)^5'},[['5(2x-1)^4','mal',/función interna/],['10(2x-1)^4','ok'],['5(2x-1)^4\\cdot2','ok'],['10(2x-1)^5','mal'],['10\\left(2x-1\\right)^{4}+1','mal']]],
 ['derivar',{f:'\\frac{x^2+1}{x-3}'},[['\\frac{2x}{1}','mal',/cociente de las/],['\\frac{2x(x-3)-(x^2+1)}{(x-3)^2}','ok'],['\\frac{(x^2+1)-2x(x-3)}{(x-3)^2}','mal',/orden|signo/],['\\frac{2x(x-3)-(x^2+1)}{x-3}','mal',/cuadrado/],['\\frac{x^2-6x-1}{x^2-6x+9}','ok'],['\\frac{x^2-6x+1}{(x-3)^2}','mal',/línea anterior|Por ejemplo/]]],
 ['derivar',{f:'3x^4-5x^2+7x-2'},[['12x^3-10x+7-2','mal',/número solo/],['12x^3-10x-7','mal',/sin x/],['12x^3-10x+7','ok'],['12x^4-10x+7','mal',/bajar/],['24x^3-20x+14','mal',/2 veces/],['3x^4-5x^2+7x-2','mal',/Copiaste/]]],
 ['derivar',{f:'e^{x^2}'},[['2xe^{x^2}','ok'],['e^{x^2}','mal'],['x^2e^{x^2-1}','mal',/potencia/],['e^{2x}','mal']]],
-['derivar',{f:'\\cos(3x)'},[['3\\sin(3x)','mal',/signo/],['-\\sin(3x)','mal',/adentro/],['-3\\sin3x','ok'],['u=3x','nota'],["u'=3",'ok'],["-\\sin(u)\\cdot u'",'ok']]],
+['derivar',{f:'\\cos(3x)'},[['3\\sin(3x)','mal',/signo/],['-\\sin(3x)','mal',/función interna/],['-3\\sin3x','ok'],['u=3x','nota'],["u'=3",'ok'],["-\\sin(u)\\cdot u'",'ok']]],
 ['derivar',{f:'\\sqrt{x}'},[['\\frac{1}{2\\sqrt{x}}','ok'],['\\frac12x^{-\\frac12}','ok'],['\\frac{1}{\\sqrt x}','mal'],['0{,}5x^{-0{,}5}','ok']]],
 ['derivar',{f:'x^3',orden:2},[['3x^2','ok',/orden 1/],['6x','ok'],["f''(x)=6x",'ok']]],
-['derivar',{f:'\\ln(x^2+1)'},[['\\frac{1}{x^2+1}','mal',/adentro/],['\\frac{2x}{x^2+1}','ok'],['\\frac{1}{2x}','mal']]],
+['derivar',{f:'\\ln(x^2+1)'},[['\\frac{1}{x^2+1}','mal',/función interna/],['\\frac{2x}{x^2+1}','ok'],['\\frac{1}{2x}','mal']]],
 ['limite',{f:'\\frac{x^2-4}{x-2}',c:'2'},[['\\frac{0}{0}','nota',/indeterminada/],['\\lim_{x\\to2}\\frac{(x-2)(x+2)}{x-2}','ok'],['\\lim_{x\\to 2}(x+2)','ok'],['x+2','ok',/lím/],['4','ok'],['0','mal'],['\\lim_{x\\to3}(x+2)','mal',/otro valor/],['\\lim_{x\\to2}(x-2)','mal'],['\\lim_{x\\to2}\\frac{2x}{1}=4','ok']]],
 ['limite',{f:'\\frac{\\sin(3x)}{2x}',c:'0'},[['\\lim_{x\\to0}\\frac{3\\cos(3x)}{2}','ok',/Hôpital/],['\\frac32','ok'],['\\frac23','mal',/invertido/],['\\lim_{x\\to0}\\frac{3\\cos(3x)2x-2\\sin(3x)}{4x^2}','mal']]],
 ['limite',{f:'\\frac{x+1}{x+2}',c:'0'},[['\\lim_{x\\to0}\\frac11','mal'],['\\frac12','ok']]],

@@ -91,7 +91,7 @@
 
   // ------------------------------------------------------------ Derivar con un error a propósito, para reconocerlo
   const ERR = {
-    cadena: 'Falta multiplicar por la derivada de la función interna (regla de la cadena).', dentro: 'Derivaste también lo de adentro sin conservarlo: en f′(u)·u′, la función de afuera se evalúa en u, no en u′.',
+    cadena: 'Falta multiplicar por la derivada de la función interna (regla de la cadena).', dentro: 'La función externa se evalúa en la interna sin derivar: en f′(u)·u′ el argumento de f′ es u, no u′.',
     prod: 'La derivada de un producto no es el producto de las derivadas. Es u′·v + u·v′.', prodA: 'A la regla del producto le falta un término: u·v′.', prodB: 'A la regla del producto le falta un término: u′·v.',
     coc: 'La derivada de un cociente no es el cociente de las derivadas. Es (u′·v − u·v′)/v².', cocS: 'En la regla del cociente invertiste el orden: primero va u′·v y después se resta u·v′.', cocM: 'En la regla del cociente los términos se restan, no se suman.', cocD: 'En la regla del cociente falta elevar el denominador al cuadrado.',
     baja: 'En la regla de la potencia falta bajar el exponente en 1: (xⁿ)′ = n·xⁿ⁻¹.', coef: 'En la regla de la potencia falta multiplicar por el exponente: (xⁿ)′ = n·xⁿ⁻¹.', sube: 'Al derivar una potencia negativa el exponente disminuye: de −2 pasa a −3, no a −1.',
