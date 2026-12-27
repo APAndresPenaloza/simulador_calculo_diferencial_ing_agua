@@ -45,13 +45,13 @@
 
   const pasos = (p, r) => {
     const sol = `Solución: <b>${notacion(r.S)}</b>`;
-    if (p.c === 'lineal') return [{ t: 'Desigualdad', f: r.expr }, { t: 'Pasar b al otro lado', f: `${coef(p.a)}<i>x</i> ${REL[p.rel]} ${N(p.k)}${sg(-p.b)} = ${N(p.k - p.b)}` }, { t: p.a < 0 ? 'Dividir entre a, que es negativo: la desigualdad se invierte' : 'Dividir entre a, que es positivo: la desigualdad se conserva', f: `<i>x</i> ${REL[r.rel]} ${N(p.k - p.b)} ÷ ${par(p.a)} = ${N(r.crit[0], 6)}`, s: sol }];
-    if (p.c === 'doble') return [{ t: 'Desigualdad doble', f: r.expr, s: 'Lo que se haga se hace en las tres partes a la vez.' }, { t: 'Restar b en las tres partes', f: `${N(p.k1 - p.b)} ≤ ${coef(p.a)}<i>x</i> ≤ ${N(p.k2 - p.b)}` }, { t: p.a < 0 ? 'Dividir entre a, que es negativo: se invierten las dos desigualdades' : 'Dividir entre a', f: `${N(r.crit[0], 6)} ≤ <i>x</i> ≤ ${N(r.crit[1], 6)}`, s: p.k1 > p.k2 ? 'El límite inferior es mayor que el superior: <b>ningún valor cumple</b>.' : sol }];
+    if (p.c === 'lineal') return [{ t: 'Desigualdad', f: r.expr }, { t: 'Restar b en los dos lados', f: `${coef(p.a)}<i>x</i> ${REL[p.rel]} ${N(p.k)}${sg(-p.b)} = ${N(p.k - p.b)}` }, { t: p.a < 0 ? 'Dividir entre a, que es negativo: la desigualdad se invierte' : 'Dividir entre a, que es positivo: la desigualdad se conserva', f: `<i>x</i> ${REL[r.rel]} ${N(p.k - p.b)} ÷ ${par(p.a)} = ${N(r.crit[0], 6)}`, s: sol }];
+    if (p.c === 'doble') return [{ t: 'Desigualdad doble', f: r.expr, s: 'Cada operación se aplica a las tres partes.' }, { t: 'Restar b en las tres partes', f: `${N(p.k1 - p.b)} ≤ ${coef(p.a)}<i>x</i> ≤ ${N(p.k2 - p.b)}` }, { t: p.a < 0 ? 'Dividir entre a, que es negativo: se invierten las dos desigualdades' : 'Dividir entre a', f: `${N(r.crit[0], 6)} ≤ <i>x</i> ≤ ${N(r.crit[1], 6)}`, s: p.k1 > p.k2 ? 'El límite inferior es mayor que el superior: <b>ningún valor cumple</b>.' : sol }];
     if (p.c === 'abs') {
       const c = p.cc, q = p.r;
       return p.rel === 'le' || p.rel === 'lt'
         ? [{ t: 'Distancia a c menor que r', f: r.expr, s: `|<i>x</i> − c| es la distancia entre <i>x</i> y ${N(c)}.` }, { t: 'Quitar el valor absoluto', f: `${q ? '−' + N(q) : '0'} ${REL[p.rel]} <i>x</i>${c ? sg(-c) : ''} ${REL[p.rel]} ${N(q)}` }, { t: 'Sumar c en las tres partes', f: `${N(c - q)} ${REL[p.rel]} <i>x</i> ${REL[p.rel]} ${N(c + q)}`, s: sol }]
-        : [{ t: 'Distancia a c mayor que r', f: r.expr, s: `|<i>x</i> − c| es la distancia entre <i>x</i> y ${N(c)}.` }, { t: 'Dos casos: muy abajo o muy arriba', f: `<i>x</i>${c ? sg(-c) : ''} ${REL[GIRO[p.rel]]} ${q ? '−' + N(q) : '0'}  o  <i>x</i>${c ? sg(-c) : ''} ${REL[p.rel]} ${N(q)}` }, { t: 'Despejar cada caso', f: `<i>x</i> ${REL[GIRO[p.rel]]} ${N(c - q)}  o  <i>x</i> ${REL[p.rel]} ${N(c + q)}`, s: sol }];
+        : [{ t: 'Distancia a c mayor que r', f: r.expr, s: `|<i>x</i> − c| es la distancia entre <i>x</i> y ${N(c)}.` }, { t: 'Dos casos: a la izquierda o a la derecha de c', f: `<i>x</i>${c ? sg(-c) : ''} ${REL[GIRO[p.rel]]} ${q ? '−' + N(q) : '0'}  o  <i>x</i>${c ? sg(-c) : ''} ${REL[p.rel]} ${N(q)}` }, { t: 'Despejar cada caso', f: `<i>x</i> ${REL[GIRO[p.rel]]} ${N(c - q)}  o  <i>x</i> ${REL[p.rel]} ${N(c + q)}`, s: sol }];
     }
     if (p.c === 'cuad') return [{ t: 'Desigualdad', f: r.expr }, { t: 'Raíces', f: `<i>x</i> = ${N(Math.min(p.p, p.q))} y <i>x</i> = ${N(Math.max(p.p, p.q))}`, s: 'Son los únicos puntos donde el producto puede cambiar de signo.' }, { t: 'Signo del producto', f: 'La parábola abre hacia arriba: es negativa entre las raíces y positiva afuera.', s: sol }];
     return [{ t: 'Desigualdad', f: r.expr }, { t: 'Puntos críticos', f: `Cero del numerador: <i>x</i> = ${N(p.p)}. Cero del denominador: <i>x</i> = ${N(p.q)}.`, s: `<i>x</i> = ${N(p.q)} nunca entra: ahí la fracción no existe.` }, { t: 'Signo de la fracción', f: p.p === p.q ? `La fracción vale 1 para todo <i>x</i> ≠ ${N(p.q)}.` : `Entre ${N(Math.min(p.p, p.q))} y ${N(Math.max(p.p, p.q))} numerador y denominador tienen signos contrarios: la fracción es negativa. Afuera es positiva.`, s: sol }];
@@ -59,7 +59,7 @@
 
   CALC.modulo({
     id: 'desigualdades', grupo: 's1', unidad: 'U1', orden: 0.5, corto: 'Desigualdades y valor absoluto', titulo: 'Desigualdades, intervalos y valor absoluto',
-    idea: 'Una desigualdad no da un número: da un tramo de la recta con todos los valores que cumplen. Así se fijan los rangos de operación de temperatura, nivel o presión.',
+    idea: 'La solución de una desigualdad es un conjunto de números que se expresa como un intervalo o una unión de intervalos. Así se especifican los rangos de operación de temperatura, nivel o presión.',
     controles: [
       { id: 'c', et: 'Tipo', tipo: 'lista', ini: 'abs', ops: [['lineal', 'Lineal: ax + b comparado con k'], ['doble', 'Doble: k₁ ≤ ax + b ≤ k₂'], ['abs', 'Valor absoluto: |x − c| comparado con r'], ['cuad', 'Cuadrática: (x − p)(x − q) comparada con 0'], ['rac', 'Fracción: (x − p) ÷ (x − q) comparada con 0']] },
       { id: 'rel', et: 'Relación', tipo: 'lista', ini: 'le', ops: [['le', '≤ menor o igual'], ['lt', '< menor'], ['ge', '≥ mayor o igual'], ['gt', '> mayor']], si: (p) => p.c !== 'doble' },
@@ -95,8 +95,8 @@
       p.c === 'lineal' || p.c === 'doble' ? { ok: null, t: p.a < 0 ? 'a es negativo: al dividir entre a se invirtió el sentido de la desigualdad.' : 'a es positivo: al dividir entre a el sentido no cambia.' } : p.c === 'abs' ? { ok: null, t: '|x − c| es una distancia: nunca es negativa.' } : p.c === 'rac' ? { ok: null, t: `x = ${N(p.q)} anula el denominador: nunca entra en la solución, aunque haya un igual.` } : { ok: null, t: 'Las raíces son los únicos puntos donde el producto puede cambiar de signo.' },
       { ok: r.S.length > 0, t: r.S.length ? 'Hay valores que cumplen la condición.' : 'Ningún valor cumple: el conjunto solución es vacío.' },
     ],
-    viendo: (r) => `La bolita recorre la curva del lado izquierdo: es verde donde se cumple la desigualdad y roja donde no. Los tramos verdes sobre el eje x forman la solución: ${r.txt}.`,
-    ojo: 'Al multiplicar o dividir por un número negativo la desigualdad se invierte. Y en una fracción, el valor que anula el denominador nunca entra en la solución.',
+    viendo: (r) => `El punto móvil recorre la gráfica del lado izquierdo: verde donde se cumple la desigualdad y rojo donde no. Los tramos verdes sobre el eje x forman el conjunto solución: ${r.txt}.`,
+    ojo: 'Al multiplicar o dividir por un número negativo la desigualdad se invierte. En un cociente, el valor que anula el denominador nunca pertenece a la solución.',
     modelo: (r, p) => pasos(p, r),
     panel: { html: (r) => `<h2>Prueba por tramos</h2><table><thead><tr><th>Tramo</th><th>x de prueba</th><th>Lado izquierdo</th><th>¿Cumple?</th></tr></thead><tbody>${r.tabla.map((f) => `<tr><td>${f.tramo}</td><td>${N(f.x, 4)}</td><td>${Number.isFinite(f.y) ? N(f.y, 4) : 'no existe'}</td><td>${f.ok ? 'sí' : 'no'}</td></tr>`).join('')}</tbody></table>`, al: () => null },
     grafica(r) {

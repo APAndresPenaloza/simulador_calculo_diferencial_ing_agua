@@ -38,7 +38,7 @@
     ],
     limites: [
       (z) => { const a = z.ent(2, 6), b = z.ent(1, 5), r = 1 / (2 * a); return { q: `Calcula el límite de (√(x + ${a * a - b}) − ${a}) ÷ (x² − ${b}x) cuando x tiende a ${b}.`, r: r / b, e: `Con el conjugado se cancela x − ${b}: queda 1 ÷ (x·(√(x + ${a * a - b}) + ${a})), que tiende a 1 ÷ (${b}·${2 * a}) = ${N(r / b)}.`, ck: () => lim(`(raiz(x+${a * a - b})-${a})/(x^2-${b}x)`, b) }; },
-      (z) => { const a = z.ent(2, 5), b = z.ent(2, 5); return { q: `Calcula el límite de (1 − cos(${a}x)) ÷ (x·sen(${b}x)) cuando x tiende a 0.`, r: (a * a) / (2 * b), e: `Se divide arriba y abajo entre x²: (${a * a}/2) ÷ ${b} = ${N((a * a) / (2 * b))}.`, ck: () => lim(`(1-cos(${a}x))/(x*sen(${b}x))`, 0) }; },
+      (z) => { const a = z.ent(2, 5), b = z.ent(2, 5); return { q: `Calcula el límite de (1 − cos(${a}x)) ÷ (x·sen(${b}x)) cuando x tiende a 0.`, r: (a * a) / (2 * b), e: `Se dividen numerador y denominador entre x²: (${a * a}/2) ÷ ${b} = ${N((a * a) / (2 * b))}.`, ck: () => lim(`(1-cos(${a}x))/(x*sen(${b}x))`, 0) }; },
       (z) => { const k = z.ent(2, 5); return { q: `Calcula el límite de (tan(${k}x) − sen(${k}x)) ÷ x³ cuando x tiende a 0.`, r: k ** 3 / 2, tol: 0.01, e: `tan u − sen u = tan u·(1 − cos u). Con u = ${k}x: ${k}·${k * k}/2 = ${N(k ** 3 / 2)}.`, ck: () => lim(`(tan(${k}x)-sen(${k}x))/x^3`, 0) }; },
       (z) => { const a = z.ent(2, 8); return { q: `Calcula el límite de (∛x − ${a}) ÷ (x − ${a ** 3}) cuando x tiende a ${a ** 3}.`, r: 1 / (3 * a * a), e: `Con u = ∛x: (u − ${a}) ÷ (u³ − ${a ** 3}) = 1 ÷ (u² + ${a}u + ${a * a}), que tiende a 1 ÷ ${3 * a * a} = ${N(1 / (3 * a * a))}.`, ck: () => lim(`(cbrt(x)-${a})/(x-${a ** 3})`, a ** 3) }; },
       (z) => { const k = z.ent(2, 6), m = z.ent(1, 4); return { q: `Calcula el límite de (1 + ${k}x)${sup(`${m}/x`)} cuando x tiende a 0. Escribe al menos tres cifras.`, r: Math.exp(k * m), tol: 0.01, e: `Es e elevado a ${k}·${m} = e${sup(k * m)} = ${N(Math.exp(k * m))}.`, ck: () => lim(`(1+${k}x)^(${m}/x)`, 0) }; },
@@ -104,7 +104,7 @@
       (z) => { const a = z.ent(1, 4), M1 = 4 * a * a * Math.exp(-2); return { q: `¿Cuál es el máximo relativo de f(x) = x²·e${sup(a === 1 ? '−x' : `−x/${a}`)}? Escribe al menos tres cifras.`, r: M1, e: `f′(x) = 0 en x = 0 y x = ${2 * a}. El máximo está en ${2 * a} y vale ${4 * a * a}·e⁻² = ${N(M1)}.`, ck: () => { const f = (x) => x * x * Math.exp(-x / a); return f(opt(f, 0.5 * a, 6 * a)); } }; },
       (z) => { const p = z.ent(1, 3), q = z.ent(4, 6), a = -(3 * (p + q)) / 2, b = 3 * p * q; return { q: `f(x) = x³ + ax² + bx tiene puntos críticos en x = ${p} y x = ${q}. ¿Cuánto vale a?`, r: a, tol: 0, abs: 0.01, e: `f′(x) = 3x² + 2ax + b = 3(x − ${p})(x − ${q}). Entonces 2a = −3·${p + q} y a = ${N(a)}; b = ${b}.`, ck: () => { const s = p + q; return (-3 * s) / 2; } }; },
       (z) => { const k = z.ent(1, 4), r = Math.exp(-0.5) * k; return { q: `¿En qué x tiene su mínimo f(x) = x²·ln(x/${k})? Escribe al menos tres cifras.`.replace('x/1)', 'x)'), r, e: `f′(x) = x(2·ln(x/${k}) + 1) = 0 da x = ${k}·e${sup('−1/2')} = ${N(r)}.`.replace('x/1)', 'x)'), ck: () => opt((x) => x * x * Math.log(x / k), 0.05, 2 * k, -1) }; },
-      (z) => { const a = z.ent(1, 3), b = a + z.ent(2, 4), f = (x) => x + (a * b) / x, r = Math.max(f(1), f(b + 2)); return { q: `¿Cuál es el máximo absoluto de f(x) = x + ${a * b}/x en el intervalo de 1 a ${b + 2}?`, r, tol: 0.01, e: `El punto crítico x = √${a * b} es un mínimo. En los bordes: f(1) = ${1 + a * b} y f(${b + 2}) = ${N(f(b + 2))}. El mayor es ${N(r)}.`, ck: () => { let m = -Infinity; for (let i = 0; i <= 2000; i++) m = Math.max(m, f(1 + ((b + 1) * i) / 2000)); return m; } }; },
+      (z) => { const a = z.ent(1, 3), b = a + z.ent(2, 4), f = (x) => x + (a * b) / x, r = Math.max(f(1), f(b + 2)); return { q: `¿Cuál es el máximo absoluto de f(x) = x + ${a * b}/x en el intervalo de 1 a ${b + 2}?`, r, tol: 0.01, e: `El punto crítico x = √${a * b} es un mínimo. En los extremos del intervalo: f(1) = ${1 + a * b} y f(${b + 2}) = ${N(f(b + 2))}. El mayor es ${N(r)}.`, ck: () => { let m = -Infinity; for (let i = 0; i <= 2000; i++) m = Math.max(m, f(1 + ((b + 1) * i) / 2000)); return m; } }; },
     ],
     optimizacion: [
       (z) => { const R = z.ent(3, 12), r = (4 * PI * R ** 3) / (3 * Math.sqrt(3)); return { q: `¿Cuál es el mayor volumen, en cm³, de un cilindro inscrito en una esfera de ${R} cm de radio?`, r, un: 'cm³', e: `V = π(R² − h²/4)h; V′ = 0 da h = 2R/√3. V = 4πR³/(3√3) = ${N(r)} cm³.`, ck: () => { const f = (h) => PI * (R * R - (h * h) / 4) * h; return f(opt(f, 0, 2 * R)); } }; },
@@ -120,7 +120,13 @@
     ],
   };
   CALC.AV = AV;
-  /** Reto de un módulo según el nivel: 'bas' o 'av'. Los módulos nuevos ya son de nivel avanzado. */
-  CALC.retoDe = (m, nivel, z) => (nivel === 'av' && AV[m.id] ? CALC.pulir(z.de(AV[m.id])(z)) : m.reto(z));
-  CALC.BASICOS = Object.keys(AV);
+  CALC.NIVELES = { bas: 'Básico', int: 'Intermedio', av: 'Avanzado' };
+  /** Generadores de un módulo en un nivel. Los de js/intermedios.js (BAS, INT) y los de aquí (AV) mandan; m.reto cubre el nivel que quede sin lista. */
+  CALC.retosDe = (m, nivel) => {
+    if (m.retos) return m.retos[nivel] || [];
+    const l = ({ bas: CALC.BAS, int: CALC.INT, av: AV }[nivel] || {})[m.id]; if (l) return l;
+    return m.reto && (nivel === 'av' || (nivel === 'bas' && AV[m.id])) ? [m.reto] : [];
+  };
+  CALC.nivelesDe = (m) => Object.keys(CALC.NIVELES).filter((k) => CALC.retosDe(m, k).length);
+  CALC.retoDe = (m, nivel, z) => CALC.pulir(z.de(CALC.retosDe(m, nivel))(z));
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -122,12 +122,20 @@ footer { padding: 18px 16px 34px; color: var(--tinta2); font-size: .9rem; border
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 #informe { display: none; }
 @media print {
-  body > *:not(#informe) { display: none !important; } #informe { display: grid; gap: 12px; font-size: 11pt; } #informe img { width: 100%; max-height: 8cm; object-fit: contain; background: #2a1f4f; -webkit-print-color-adjust: exact; print-color-adjust: exact; } #informe figure, #informe .ec, #informe dl div { break-inside: avoid; } :root { color-scheme: light; } #informe table { width: 100%; }
+  body > *:not(#informe) { display: none !important; } #informe { display: grid; gap: 12px; font-size: 11pt; } #informe img { width: 100%; max-height: 8cm; object-fit: contain; background: #2a1f4f; -webkit-print-color-adjust: exact; print-color-adjust: exact; } #informe figure, #informe .ec, #informe dl div, #informe .tema { break-inside: avoid; } #informe .cuerpo { columns: 1; } :root { color-scheme: light; } #informe table { width: 100%; }
 }
 
 .frac { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.22; margin: 0 .12em; } .frac > span { padding: 0 .22em; } .frac > span:first-child { border-bottom: 1.5px solid currentColor; }
 .gen, .sus, dd, .lecturas b { white-space: normal; } .lecturas b .frac { font-size: .8em; } .sus, .gen { padding: 5px 0; }
 .gr-punto.hueco { fill: var(--fondo); stroke: var(--rosa); } .gr-punto.fijo { fill: var(--c1); }
+/* Fundamento teórico, supuestos, preguntas y referencias */
+.teoria:empty, #supuestos:empty, #preguntas:empty, #fuentes:empty { display: none; } .teoria .cuerpo { margin-top: 6px; } .tema { break-inside: avoid; padding: 10px 0 8px; } .tema h3 { font-size: 1.04rem; font-weight: 650; line-height: 1.3; }
+.tema p { line-height: 1.55; max-width: 70ch; margin-top: 6px; text-wrap: pretty; } .tema .gen { margin: 6px 0 0; padding: 2px 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.5em; } .tz { max-width: 100%; } @media (max-width: 520px) { .tema .gen { font-size: .95rem; } } .tema .donde { font-size: .92rem; line-height: 1.45; color: var(--tinta2); }
+.lista { margin: 10px 0 0; padding-left: 1.25em; display: grid; gap: 9px; max-width: 72ch; } ul.lista { list-style: disc; } ol.lista { list-style: decimal; } .lista li { padding-left: 4px; line-height: 1.5; text-wrap: pretty; } .lista li::marker { color: var(--tinta2); } .lista details { margin-top: 4px; } .lista summary { cursor: pointer; color: var(--pri); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; } .lista details p { margin: 2px 0 6px; padding-left: 12px; border-left: 2px solid var(--pri); }
+.refs { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; max-width: 82ch; } .refs li { padding-left: 2.2em; text-indent: -2.2em; line-height: 1.45; font-size: .97rem; overflow-wrap: anywhere; } .refs small { display: block; text-indent: 0; color: var(--tinta2); font-size: .88rem; margin-top: 2px; } .refs a { color: var(--pri); }
+#referencias { padding: 28px 16px 40px; display: grid; gap: 16px; max-width: 1000px; } #referencias > p { max-width: 70ch; color: var(--tinta2); } #referencias h1 { font-size: 2rem; line-height: 1.1; } #referencias .refs { gap: 16px; }
+@media (min-width: 900px) { #referencias { padding: 36px 24px 48px; } }
+@media (min-width: 1180px) { .teoria, #fuentes { grid-column: 1 / -1; } } @media (min-width: 1800px) { .teoria .cuerpo { columns: 2; column-gap: 48px; } }
 .btn-pan { min-height: 44px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--pri); background: transparent; color: var(--pri); font-weight: 600; } .btn-pan:hover { background: var(--velo); } .btn-pan[disabled] { opacity: .5; cursor: default; }
 #panel table { width: 100%; margin-top: 8px; } #panel td, #panel th { padding: 5px 8px 5px 0; }
 /* Simulacro */

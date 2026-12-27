@@ -25,8 +25,8 @@
     const P = CALC.PROYECTO || {}; CALC.MODULOS.sort((a, b) => a.orden - b.orden);
     document.title = P.titulo; $('marca').textContent = $('marca-movil').textContent = P.titulo; $('curso').textContent = [P.curso, P.institucion].filter(Boolean).join(', ');
     const grupos = GRUPOS.map(([g, t]) => [t, CALC.MODULOS.filter((m) => m.grupo === g)]).filter((x) => x[1].length);
-    $('lista').innerHTML = grupos.map(([t, ms]) => `<h2>${t}</h2><ul>${ms.map((m) => `<li><a href="#${m.id}" data-id="${m.id}"><span>${m.unidad || ''}</span>${rico(m.corto)}</a></li>`).join('')}</ul>`).join('') + '<ul class="extra"><li><a href="#cuaderno" data-id="cuaderno"><span></span>Cuaderno: revisar mis pasos</a></li><li><a href="#simulacro" data-id="simulacro"><span></span>Simulacro de examen</a></li>' + (P.examen ? `<li><a href="${P.examen}" target="_blank" rel="noopener"><span></span>Examen por seguimientos ↗</a></li>` : '') + '<li><a href="#verificacion" data-id="verificacion"><span></span>Verificación</a></li></ul>';
-    $('elegir').innerHTML = grupos.map(([t, ms]) => `<optgroup label="${t}">${ms.map((m) => `<option value="${m.id}">${m.unidad ? m.unidad + '. ' : ''}${esc(F.plano(m.corto))}</option>`).join('')}</optgroup>`).join('') + '<option value="cuaderno">Cuaderno: revisar mis pasos</option><option value="simulacro">Simulacro de examen</option>' + (P.examen ? '<option value="examen">Examen por seguimientos ↗</option>' : '') + '<option value="verificacion">Verificación del motor</option>';
+    $('lista').innerHTML = grupos.map(([t, ms]) => `<h2>${t}</h2><ul>${ms.map((m) => `<li><a href="#${m.id}" data-id="${m.id}"><span>${m.unidad || ''}</span>${rico(m.corto)}</a></li>`).join('')}</ul>`).join('') + '<ul class="extra"><li><a href="#cuaderno" data-id="cuaderno"><span></span>Cuaderno: revisar mis pasos</a></li><li><a href="#simulacro" data-id="simulacro"><span></span>Simulacro de examen</a></li>' + (P.examen ? `<li><a href="${P.examen}" target="_blank" rel="noopener"><span></span>Examen por seguimientos ↗</a></li>` : '') + '<li><a href="#referencias" data-id="referencias"><span></span>Referencias</a></li><li><a href="#verificacion" data-id="verificacion"><span></span>Verificación</a></li></ul>';
+    $('elegir').innerHTML = grupos.map(([t, ms]) => `<optgroup label="${t}">${ms.map((m) => `<option value="${m.id}">${m.unidad ? m.unidad + '. ' : ''}${esc(F.plano(m.corto))}</option>`).join('')}</optgroup>`).join('') + '<option value="cuaderno">Cuaderno: revisar mis pasos</option><option value="simulacro">Simulacro de examen</option>' + (P.examen ? '<option value="examen">Examen por seguimientos ↗</option>' : '') + '<option value="referencias">Referencias</option><option value="verificacion">Verificación del motor</option>';
     $('elegir').onchange = (e) => { if (e.target.value === 'examen') { G.open(P.examen, '_blank', 'noopener'); marcar(decodeURIComponent(location.hash.slice(1)).split(';')[0]); return; } location.hash = e.target.value; };
     $('saltar').onclick = (e) => { e.preventDefault(); $('ficha').focus(); };
     hay3d = CALC.tres.iniciar($('escena')); $('sin3d').hidden = hay3d;
@@ -36,19 +36,20 @@
   function ruta() {
     const [id, ...kv] = decodeURIComponent(location.hash.slice(1)).split(';'), q = kv.length ? Object.fromEntries(kv.map((x) => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; })) : null;
     if (id === 'verificacion') return verificacion();
+    if (id === 'referencias') return referencias();
     if (id === 'cuaderno') { otra('cuaderno'); CALC.cuaderno.abrir($('cuaderno'), azar()); return; }
     if (id === 'simulacro') { otra('simulacro'); CALC.simulacro.abrir($('simulacro'), azar()); return; }
     const m = CALC.MODULOS.find((x) => x.id === id) || CALC.MODULOS.find((x) => x.id === (guardado.id || (CALC.PROYECTO || {}).inicio)) || CALC.MODULOS[0];
     if (m) mostrar(m, q);
   }
   const marcar = (id) => { document.querySelectorAll('#lista a').forEach((a) => (a.dataset.id === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); $('elegir').value = id; };
-  const otra = (id) => { marcar(id); ['modulo', 'verificacion', 'simulacro', 'cuaderno'].forEach((x) => { $(x).hidden = x !== id; }); G.scrollTo(0, 0); };
+  const otra = (id) => { marcar(id); ['modulo', 'verificacion', 'referencias', 'simulacro', 'cuaderno'].forEach((x) => { $(x).hidden = x !== id; }); G.scrollTo(0, 0); };
   function mostrar(m, q) {
-    const otro = M !== m; M = m; p = limpio(m, q || (guardado.p || {})[m.id]); marcar(m.id); $('verificacion').hidden = $('simulacro').hidden = $('cuaderno').hidden = true; $('modulo').hidden = false; document.body.classList.toggle('sin-escena', !hay3d || !m.escena);
+    const otro = M !== m; M = m; p = limpio(m, q || (guardado.p || {})[m.id]); marcar(m.id); $('verificacion').hidden = $('referencias').hidden = $('simulacro').hidden = $('cuaderno').hidden = true; $('modulo').hidden = false; document.body.classList.toggle('sin-escena', !hay3d || !m.escena);
     $('unidad').textContent = m.unidad ? `Unidad ${m.unidad.replace('U', '')}` : m.grupo === 'comp' ? 'Tema complementario, fuera del programa' : ''; $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
     $('casos').innerHTML = (m.escenarios || []).map(([n], i) => `<button type="button" data-caso="${i}">${rico(n)}</button>`).join('');
     $('ojo').innerHTML = m.ojo ? `<h2>Error común</h2><p>${rico(m.ojo)}</p>` : ''; retoAct = null; $('reto').innerHTML = '';
-    pintarControles(); calcular(true); if (m.reto) nuevoReto();
+    pintarControles(); calcular(true); if (m.reto) nuevoReto(); fundamento(m);
     if (otro) { G.scrollTo(0, 0); $('ficha').scrollTop = 0; }
   }
 
@@ -110,10 +111,25 @@
   const flecha = (t) => t.replace(/[→⇌←]/g, (c) => `<span class="fl">${c}</span>`);
   const tabla = (t) => `<table><thead><tr>${t[0].map((c) => `<th>${rico(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map((f) => `<tr>${f.map((c) => `<td>${typeof c === 'number' ? rico(util(c)) : c === null ? '—' : rico(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
+  // ---------------------------------------------------------------- Fundamento teórico, supuestos, preguntas y fuentes
+  const BIB = () => CALC.BIBLIO || {}, FUN = (m) => (CALC.TEORIA || {})[m.id] || {}, X = CALC.conTex;
+  function fundamento(m) {
+    const { teoria: t = [], supuestos: s = [], preguntas: q = [], fuentes = [] } = FUN(m), f = fuentes.filter((k) => BIB()[k]);
+    $('teoria').innerHTML = t.length ? `<h2>Fundamento teórico</h2><div class="cuerpo">${t.map((x) => `<section class="tema"><h3>${X(x.t)}</h3>${[].concat(x.p).map((y) => `<p>${X(y)}</p>`).join('')}${x.ec ? [].concat(x.ec).map((e) => `<div class="gen">${CALC.texLargo(e)}</div>`).join('') : ''}${x.d ? `<p class="donde">${X(x.d)}</p>` : ''}</section>`).join('')}</div>` : '';
+    $('supuestos').innerHTML = s.length ? `<h2>Supuestos y límites del modelo</h2><ul class="lista">${s.map((x) => `<li>${X(x)}</li>`).join('')}</ul>` : '';
+    $('preguntas').innerHTML = q.length ? `<h2>Preguntas de análisis</h2><ol class="lista">${q.map(([x, y]) => `<li>${X(x)}<details><summary>Ver respuesta</summary><p>${X(y)}</p></details></li>`).join('')}</ol>` : '';
+    $('fuentes').innerHTML = f.length ? `<h2>Referencias</h2><ul class="refs">${f.map((k) => `<li>${rico(BIB()[k])}</li>`).join('')}</ul>` : '';
+  }
+  function referencias() {
+    otra('referencias'); const v = $('referencias'), usa = {}, B = BIB(); CALC.MODULOS.forEach((m) => (FUN(m).fuentes || []).forEach((k) => { (usa[k] = usa[k] || []).push(m); }));
+    v.innerHTML = `<h1>Referencias bibliográficas</h1><p>Libros, artículos y normas de donde salen las definiciones, los teoremas y los modelos del simulador, en formato APA 7. Debajo de cada una están los módulos que la usan.</p><ul class="refs">${Object.keys(B).sort((a, b) => F.plano(B[a]).localeCompare(F.plano(B[b]), 'es')).map((k) => `<li>${rico(B[k])}${usa[k] ? `<small>${usa[k].sort((a, b) => a.orden - b.orden).map((m) => `<a href="#${m.id}">${rico(m.corto)}</a>`).join(', ')}</small>` : ''}</li>`).join('')}</ul>`;
+  }
+
   // ---------------------------------------------------------------- Retos
   const azar = () => { const z = { ent: (a, b) => Math.floor(a + Math.random() * (b - a + 1)), paso: (a, b, k) => Number((a + k * Math.floor(Math.random() * (Math.round((b - a) / k) + 1))).toFixed(6)), de: (l) => l[Math.floor(Math.random() * l.length)] }; return z; };
   function nuevoReto() {
-    const dos = CALC.BASICOS.includes(M.id), nv = guardado.nivel || 'av'; retoAct = CALC.retoDe(M, nv, azar()); $('reto').innerHTML = `<h2>Reto</h2>${dos ? `<div class="nivel" role="group" aria-label="Nivel del reto">${[['bas', 'Básico'], ['av', 'De examen']].map(([k, t]) => `<button type="button" data-a="nivel" data-nivel="${k}" aria-pressed="${k === nv}">${t}</button>`).join('')}</div>` : ''}<p>${rico(retoAct.q)}</p><form class="resp"><label class="oculto" for="resp">Tu respuesta</label><input type="text" id="resp" placeholder="Tu respuesta" autocomplete="off"><span>${rico(retoAct.un || '')}</span><button type="submit" class="btn" data-a="ver">Comprobar</button><button type="button" class="btn sec" data-a="otro">Otro reto</button></form><div id="veredicto" role="status"></div>`;
+    const L = CALC.nivelesDe(M), nv = L.includes(guardado.nivel) ? guardado.nivel : L[L.length - 1]; retoAct = CALC.retoDe(M, nv, azar());
+    $('reto').innerHTML = `<h2>Reto</h2>${L.length > 1 ? `<div class="nivel" role="group" aria-label="Nivel del reto">${L.map((k) => `<button type="button" data-a="nivel" data-nivel="${k}" aria-pressed="${k === nv}">${CALC.NIVELES[k]}</button>`).join('')}</div>` : ''}<p>${rico(retoAct.q)}</p><form class="resp"><label class="oculto" for="resp">Tu respuesta</label><input type="text" id="resp" placeholder="Tu respuesta" autocomplete="off"><span>${rico(retoAct.un || '')}</span><button type="submit" class="btn" data-a="ver">Comprobar</button><button type="button" class="btn sec" data-a="otro">Otro reto</button></form><div id="veredicto" role="status"></div>`;
   }
   function calificar() {
     const v = CALC.respuesta($('resp').value), x = retoAct; if (!v.length) { $('veredicto').innerHTML = '<p>Escribe un número o una expresión, por ejemplo 0,25, 3/4, raiz(2) o 2pi.</p>'; return; }
@@ -131,7 +147,7 @@
   function csv() { const t = '\ufeff' + filas().map((f) => f.map((c) => (/[;"\n]/.test(c) ? `"${String(c).replace(/"/g, '""')}"` : c)).join(';')).join('\r\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = `${M.id}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
   function armarInforme() {
     if (!M || !r) return; const P = CALC.PROYECTO, img = hay3d && M.escena ? CALC.tres.capturar() : null, g = [...document.querySelectorAll('#graficas figure')].map((f) => `<figure><figcaption>${f.querySelector('figcaption').innerHTML}</figcaption><div class="gr">${f.querySelector('.gr').innerHTML}</div></figure>`).join('');
-    $('informe').innerHTML = `<h1>${rico(M.titulo)}</h1><p>${esc([P.titulo, P.curso, P.institucion, (P.autores || []).join(', '), new Date().toLocaleString('es-CO')].filter(Boolean).join('. '))}${P.enlace ? `. ${esc(P.enlace)}#${M.id}` : ''}</p>${img ? `<img src="${img}" alt="Escena 3D">` : ''}<p>${$('viendo').innerHTML}</p><h2>Entradas</h2><table>${M.controles.filter((c) => !c.si || c.si(p)).map((c) => `<tr><td>${rico(c.et)}</td><td>${c.tipo === 'lista' ? esc(c.ops.find((x) => x[0] === p[c.id])[1]) : c.tipo === 'si' ? (p[c.id] ? 'sí' : 'no') : c.tipo === 'texto' ? esc(p[c.id]) : ver(c, p[c.id])} ${rico(c.un || '')}</td></tr>`).join('')}</table>${$('resultados').innerHTML}${$('revision').innerHTML}${$('modelo').innerHTML}${g}`;
+    $('informe').innerHTML = `<h1>${rico(M.titulo)}</h1><p>${esc([P.titulo, P.curso, P.institucion, (P.autores || []).join(', '), new Date().toLocaleString('es-CO')].filter(Boolean).join('. '))}${P.enlace ? `. ${esc(P.enlace)}#${M.id}` : ''}</p>${img ? `<img src="${img}" alt="Escena 3D">` : ''}<p>${$('viendo').innerHTML}</p><h2>Entradas</h2><table>${M.controles.filter((c) => !c.si || c.si(p)).map((c) => `<tr><td>${rico(c.et)}</td><td>${c.tipo === 'lista' ? esc(c.ops.find((x) => x[0] === p[c.id])[1]) : c.tipo === 'si' ? (p[c.id] ? 'sí' : 'no') : c.tipo === 'texto' ? esc(p[c.id]) : ver(c, p[c.id])} ${rico(c.un || '')}</td></tr>`).join('')}</table>${$('resultados').innerHTML}${$('revision').innerHTML}${$('modelo').innerHTML}${g}<div class="teoria">${$('teoria').innerHTML}</div>${$('supuestos').innerHTML}${$('fuentes').innerHTML}`;
   }
 
   // ---------------------------------------------------------------- Verificación y pie

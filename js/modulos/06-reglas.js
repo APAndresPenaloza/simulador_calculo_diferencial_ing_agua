@@ -3,8 +3,8 @@
   const { motor: M } = CALC, { N, par, sg, recta } = M;
   const EJ = [['Polinomio', '3x^4 - 5x^2 + 7x - 2', 1], ['Producto', 'x^2*sen(x)', 2], ['Cociente', '(x^2+1)/(x-3)', 1], ['Raíz con cadena', 'raiz(x^2+1)', 1.5], ['Exponencial', 'x*e^(-x)', 0.5], ['Logaritmo', 'ln(x^2+3x)', 1], ['Seno al cuadrado', 'sen^2(3x)', 0.5]];
   CALC.modulo({
-    id: 'reglas', grupo: 's2', unidad: 'U4', orden: 6, corto: 'Derivador paso a paso', titulo: 'Derivar paso a paso',
-    idea: 'Escribe tu función. Toda derivada se arma con pocas reglas: se empieza por la última operación que harías al evaluar.',
+    id: 'reglas', grupo: 's2', unidad: 'U4', orden: 6, corto: 'Derivador paso a paso', titulo: 'Reglas de derivación paso a paso',
+    idea: 'Las funciones elementales se derivan combinando unas pocas reglas. Se empieza por la última operación que se haría al evaluar: suma, producto, cociente o composición.',
     controles: [{ id: 'ec', et: 'f(x) =', tipo: 'texto', ini: 'x^2*sen(x)', ayuda: 'Ejemplos: 3x^2 - 5, raiz(x+1), e^(2x), ln(x), sen^2(x), (x+1)/(x-2). Presiona Enter para derivar.' }, { id: 'x0', et: 'Punto de tangencia', min: -5, max: 5, paso: 0.1, ini: 2 }],
     escenarios: EJ.map(([t, ec, x0]) => [t, { ec, x0 }]),
     calcular(p) {
@@ -13,8 +13,8 @@
     },
     resultados: (r, p) => [['f′(x)', r.hd, '', { principal: 1 }], [`f(${N(p.x0)})`, r.hay ? N(r.y, 5) : 'no existe'], [`f′(${N(p.x0)})`, r.ok ? N(r.m, 5) : 'no existe'], ['Recta tangente', r.ok ? `y = ${recta(r.m, r.b)}` : 'no hay'], [`f″(${N(p.x0)})`, r.ok && Number.isFinite(r.m2) ? N(r.m2, 5) : 'no existe']],
     revision: (r, p) => (r.ok && Number.isFinite(r.nu) ? [{ ok: Math.abs(r.nu - r.m) < 1e-3 * Math.max(1, Math.abs(r.m)), t: 'La derivada exacta coincide con la pendiente medida sobre la gráfica.', f: `Medida: ${N(r.nu, 5)}` }] : [{ ok: null, t: `En x = ${N(p.x0)} no hay tangente: mueve el punto.` }]),
-    viendo: (r, p) => (r.ok ? `En x = ${N(p.x0)} la barra rosada toca la pista con pendiente ${N(r.m)}: la función ${r.m > 1e-9 ? 'sube' : r.m < -1e-9 ? 'baja' : 'está plana'} en ese punto. La pista celeste es la derivada: su altura es la inclinación de la amarilla.` : `En x = ${N(p.x0)} la función no existe o no tiene derivada. Mueve el punto a otra parte de la pista.`),
-    ojo: 'La derivada de un producto no es el producto de las derivadas. (x·x)′ es 2x; multiplicar 1·1 daría 1.',
+    viendo: (r, p) => (r.ok ? `En x = ${N(p.x0)} la recta tangente tiene pendiente ${N(r.m)}: la función ${r.m > 1e-9 ? 'es creciente' : r.m < -1e-9 ? 'es decreciente' : 'tiene tangente horizontal'} en ese punto. La curva celeste es la derivada: su altura en cada x es la pendiente de la curva amarilla.` : `En x = ${N(p.x0)} la función no está definida o no es derivable. Escoge otro punto de tangencia.`),
+    ojo: 'La derivada de un producto no es el producto de las derivadas: (x·x)′ = 2x, mientras que 1·1 = 1.',
     modelo: (r, p) => [{ t: 'Función', f: `<i>f</i>(<i>x</i>) = ${r.ha}` }, ...(r.pasos.length ? r.pasos.slice(0, 9) : [{ t: 'Función sin reglas que aplicar', f: r.d.t === 'n' && r.d.p === 0 ? 'La derivada de una constante es <b>0</b>' : 'La derivada de <i>x</i> es <b>1</b>' }]), ...(r.h2.length < 700 ? [{ t: 'Segunda derivada', f: `<i>f</i>″(<i>x</i>) = ${r.h2}` }] : []), { t: 'Resultado', f: `<i>f</i>′(<i>x</i>) = <b>${r.hd}</b>`, s: r.ok ? `En ${N(p.x0)}: <i>y</i> = ${N(r.y)}${sg(r.m)}·(<i>x</i> − ${par(p.x0)})` : '' }],
     grafica(r, p) { const A = p.x0 - 5, B = p.x0 + 5, pt = corta(M.muestra(r.f, A, B, 400)), pd = corta(M.muestra(r.g, A, B, 400)), [a, b] = M.ventana(pt.some((q) => q[1] !== null) ? pt : [[0, 0]], [r.ok ? r.y : NaN], 12); const hay = (l) => (l.some((q) => q[1] !== null) ? l : [[A, 0]]); return { titulo: r.ok ? `Pendiente ${N(r.m)} en x = ${N(p.x0)}` : `Sin tangente en x = ${N(p.x0)}`, ejeX: { et: 'x', min: A, max: B }, ejeY: { et: 'y', min: a, max: b }, series: [{ nombre: 'f(x)', color: 1, puntos: hay(pt) }, { nombre: 'f′(x)', color: 2, guion: true, puntos: hay(pd) }], puntos: r.ok ? [{ x: p.x0, y: r.y, et: `f = ${N(r.y)}` }] : [] }; },
     reto(z) {

@@ -1,0 +1,22 @@
+/* Bibliografía del simulador, en formato APA 7. Cada referencia se comprobó en un catálogo de biblioteca o en la página de la editorial. */
+(function (G) {
+  'use strict';
+  G.CALC.BIBLIO = {
+    stewart: 'Stewart, J. (2018). <i>Cálculo de una variable: Trascendentes tempranas</i> (8.ª ed.). Cengage Learning.',
+    larson: 'Larson, R. y Edwards, B. H. (2016). <i>Cálculo, tomo I</i> (10.ª ed.). Cengage Learning.',
+    thomas: 'Thomas, G. B. (2015). <i>Cálculo: Una variable</i> (13.ª ed.). Pearson Educación.',
+    openstax: 'Strang, G. y Herman, E. (2022). <i>Cálculo volumen 1</i>. OpenStax. https://openstax.org/books/cálculo-volumen-1',
+    spivak: 'Spivak, M. (2012). <i>Calculus</i> (3.ª ed.). Reverté.',
+    precalculo: 'Stewart, J., Redlin, L. y Watson, S. (2017). <i>Precálculo: Matemáticas para el cálculo</i> (7.ª ed.). Cengage Learning.',
+    lehmann: 'Lehmann, C. H. (2004). <i>Geometría analítica</i>. Limusa.',
+    chapracanale: 'Chapra, S. C. y Canale, R. P. (2015). <i>Métodos numéricos para ingenieros</i> (7.ª ed.). McGraw-Hill.',
+    burden: 'Burden, R. L., Faires, J. D. y Burden, A. M. (2017). <i>Análisis numérico</i> (10.ª ed.). Cengage Learning.',
+    chow: 'Chow, V. T. (1994). <i>Hidráulica de canales abiertos</i>. McGraw-Hill.',
+    manning: 'Manning, R. (1891). On the flow of water in open channels and pipes. <i>Transactions of the Institution of Civil Engineers of Ireland, 20</i>, 161–207.',
+    colebrook: 'Colebrook, C. F. (1939). Turbulent flow in pipes, with particular reference to the transition region between the smooth and rough pipe laws. <i>Journal of the Institution of Civil Engineers, 11</i>(4), 133–156. https://doi.org/10.1680/ijoti.1939.13150',
+    streeter: 'Streeter, H. W. y Phelps, E. B. (1925). <i>A study of the pollution and natural purification of the Ohio River</i> (Public Health Bulletin n.º 146). U.S. Public Health Service.',
+    chapra: 'Chapra, S. C. (1997). <i>Surface water-quality modeling</i>. McGraw-Hill.',
+    rossman: 'Rossman, L. A., Clark, R. M. y Grayman, W. M. (1994). Modeling chlorine residuals in drinking-water distribution systems. <i>Journal of Environmental Engineering, 120</i>(4), 803–820. https://doi.org/10.1061/(ASCE)0733-9372(1994)120:4(803)',
+    ras: 'Ministerio de Vivienda, Ciudad y Territorio. (2017, 8 de junio). <i>Resolución 0330 de 2017, por la cual se adopta el Reglamento Técnico para el Sector de Agua Potable y Saneamiento Básico (RAS)</i>. Diario Oficial 50.267.',
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
