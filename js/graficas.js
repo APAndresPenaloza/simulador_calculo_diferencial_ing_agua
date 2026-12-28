@@ -52,6 +52,21 @@
   }
   const margenIzq = (y0, y1) => { const m = marcas(y0, y1, 5); return 13 + Math.max(...m.v.map((v) => F().num(v, m.d).length)) * 7.2; };
 
+  // Ancho de un rótulo en píxeles.
+  let lapiz; const ancho = (t, letra) => { lapiz = lapiz || document.createElement('canvas').getContext('2d'); lapiz.font = letra + ' Primas, Archivo, "Segoe UI", system-ui, sans-serif'; return lapiz.measureText(t).width; };
+  /** Busca dónde escribir sin tapar nada: prueba los lugares [x, y, anclaje] en orden y deja el que menos curvas, líneas, puntos y rótulos cubre. */
+  function buscador(M, W, H) {
+    const pts = [], cajas = [], hz = [], vt = [];
+    return { pts, cajas, hz, vt, pon(t, letra, L) {
+      const w = ancho(t, letra), c = ([x, y, a]) => { const x0 = a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x; return [x0, y - 12, x0 + w, y + 4]; };
+      let mejor = L[0], min = Infinity; L.forEach((l, i) => {
+        const [a, b, e, f] = c(l); let k = i * 0.6 + 2 * (Math.max(0, M.ml - 6 - a) + Math.max(0, e - W + 3) + Math.max(0, 1 - b) + Math.max(0, f - H + M.mb + 1));
+        for (const [x, y] of pts) if (x > a - 3 && x < e + 3 && y > b - 1 && y < f + 1) k += 2; for (const [p, q, u, v, peso = 14] of cajas) if (p < e + 2 && u > a - 2 && q < f - 1 && v > b + 1) k += peso; hz.forEach((y) => { if (y > b - 1 && y < f - 1) k += 4; }); vt.forEach((x) => { if (x > a - 1 && x < e + 1) k += 5; });
+        if (k < min) { min = k; mejor = l; }
+      }); cajas.push([...c(mejor), 50]); return { x: mejor[0], y: mejor[1], 'text-anchor': mejor[2] };
+    } };
+  }
+
   function lineas(S, svg, W, H, caja) {
     const xs = S.series.flatMap((s) => s.puntos.map((p) => p[0])), ys = S.series.flatMap((s) => s.puntos.map((p) => p[1])).concat((S.refs || []).filter((r) => r.y !== undefined && !r.fuera).map((r) => r.y), (S.puntos || []).map((p) => p.y)).filter(Number.isFinite);
     let x0 = S.ejeX.min ?? Math.min(...xs), x1 = S.ejeX.max ?? Math.max(...xs); if (!(x1 > x0)) x1 = x0 + 1;
@@ -60,18 +75,22 @@
     const cl = 'r' + Math.random().toString(36).slice(2, 8), def = el('clipPath', { id: cl }); def.appendChild(el('rect', { x: ml, y: mt - 6, width: W - ml - mr, height: H - mt - mb + 12 })); svg.appendChild(def);
     const fondo = el('g', { 'clip-path': `url(#${cl})` }); svg.appendChild(fondo);
     const Y = Y0(svg);
-    (S.bandas || []).forEach((b) => {
+    const rot = []; (S.bandas || []).forEach((b) => {
       const a = b.x0 !== undefined ? { x: X(Math.max(x0, b.x0)), width: Math.max(0, X(Math.min(x1, b.x1)) - X(Math.max(x0, b.x0))), y: mt, height: H - mt - mb } : { x: ml, width: W - ml - mr, y: Y(Math.min(y1, b.y1)), height: Math.max(0, Y(Math.max(y0, b.y0)) - Y(Math.min(y1, b.y1))) };
       fondo.appendChild(el('rect', { ...a, class: 'gr-banda ' + (b.tono || 'ok') }));
-      if (b.et && a.width > b.et.length * 5.6) svg.appendChild(el('text', { x: b.izq ? a.x + 6 : a.x + a.width / 2, y: (b.x0 !== undefined ? mt + 13 : a.y + 14), 'text-anchor': b.izq ? 'start' : 'middle', class: 'gr-etq' }, b.et));
+      if (b.et && a.width > b.et.length * 5.6) rot.push([b.izq ? a.x + 6 : a.x + a.width / 2, b.x0 !== undefined ? mt + 13 : a.y + 14, b.izq ? 'start' : 'middle', b.et]);
     });
+    const B = buscador({ ml, mb }, W, H), dentro = (y) => Math.max(y0 - (y1 - y0), Math.min(y1 + (y1 - y0), y)); if (y0 < 0 && y1 > 0) B.hz.push(Y(0));
+    S.series.forEach((s) => { let a = null; s.puntos.forEach((p) => { if (!Number.isFinite(p[1])) { a = null; return; } const b = [X(p[0]), Y(dentro(p[1]))]; if (a) { const n = Math.min(60, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5)); for (let i = 1; i < n; i++) B.pts.push([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]); } B.pts.push(b); a = b; }); });
+    (S.puntos || []).forEach((q) => { if (Number.isFinite(q.y)) { const x = X(q.x), y = Y(Math.max(y0, Math.min(y1, q.y))); B.cajas.push([x - 7, y - 7, x + 7, y + 7]); } }); (S.refs || []).forEach((r) => (r.y !== undefined ? B.hz.push(Y(r.y)) : B.vt.push(X(r.x))));
     const mx = marcas(x0, x1, Math.max(3, Math.min(8, Math.floor(W / 85))), S.ejeX.paso);
     mx.v.forEach((v) => { svg.appendChild(el('line', { x1: X(v), x2: X(v), y1: H - mb, y2: H - mb + 4, class: 'gr-eje' })); svg.appendChild(el('text', { x: X(v), y: H - mb + 18, 'text-anchor': 'middle', class: 'gr-marca' }, F().num(v, mx.d))); });
     svg.appendChild(el('text', { x: (ml + W - mr) / 2, y: H - 5, 'text-anchor': 'middle', class: 'gr-titulo-eje' }, S.ejeX.et + (S.ejeX.un ? `, ${S.ejeX.un}` : '')));
+    rot.forEach(([x, y, a, t]) => svg.appendChild(el('text', { ...B.pon(t, '13px', [[x, y, a]]), class: 'gr-etq' }, t)));
     const datos = el('g', { 'clip-path': `url(#${cl})` }); svg.appendChild(datos);
     (S.refs || []).forEach((r) => {
-      if (r.y !== undefined) { if (r.y < y0 || r.y > y1) return; datos.appendChild(el('line', { x1: ml, x2: W - mr, y1: Y(r.y), y2: Y(r.y), class: 'gr-ref' })); svg.appendChild(el('text', { x: r.izq ? ml + 6 : W - mr - 2, y: Y(r.y) - 5, 'text-anchor': r.izq ? 'start' : 'end', class: 'gr-etq' }, r.et)); }
-      else { if (r.x < x0 || r.x > x1) return; datos.appendChild(el('line', { x1: X(r.x), x2: X(r.x), y1: mt, y2: H - mb, class: 'gr-ref' })); const der = X(r.x) > W * 0.62; svg.appendChild(el('text', { x: X(r.x) + (der ? -5 : 5), y: r.alto !== undefined ? mt + (H - mt - mb) * r.alto : mt + 11 + 14 * (r.fila || 0), 'text-anchor': der ? 'end' : 'start', class: 'gr-etq' }, r.et)); }
+      if (r.y !== undefined) { if (r.y < y0 || r.y > y1) return; datos.appendChild(el('line', { x1: ml, x2: W - mr, y1: Y(r.y), y2: Y(r.y), class: 'gr-ref' })); const y = Y(r.y), I = [[ml + 6, y - 5, 'start'], [ml + 6, y + 15, 'start']], D = [[W - mr - 2, y - 5, 'end'], [W - mr - 2, y + 15, 'end']], c = (ml + W - mr) / 2; if (r.et) svg.appendChild(el('text', { ...B.pon(r.et, '13px', [...(r.izq ? [...I, ...D] : [...D, ...I]), [c, y - 5, 'middle'], [c, y + 15, 'middle']]), class: 'gr-etq' }, r.et)); }
+      else { if (r.x < x0 || r.x > x1) return; datos.appendChild(el('line', { x1: X(r.x), x2: X(r.x), y1: mt, y2: H - mb, class: 'gr-ref' })); const der = X(r.x) > W * 0.62, al = H - mt - mb, ys = [r.alto !== undefined ? mt + al * r.alto : mt + 11 + 14 * (r.fila || 0), mt + 11, mt + 25, mt + al * 0.95, mt + al * 0.8, mt + al * 0.3], lado = (d) => ys.map((y) => [X(r.x) + (d ? -5 : 5), y, d ? 'end' : 'start']); if (r.et) svg.appendChild(el('text', { ...B.pon(r.et, '13px', [...lado(der), ...lado(!der)]), class: 'gr-etq' }, r.et)); }
     });
     S.series.forEach((s) => {
       const p = s.puntos.filter((q) => Number.isFinite(q[1])), corte = new Set(); if (!p.length) return; { let j = 0; s.puntos.forEach((q) => { if (Number.isFinite(q[1])) j++; else corte.add(j); }); } // un null corta la línea
@@ -83,7 +102,7 @@
       if (!(q.x >= x0 - 1e-9 && q.x <= x1 + 1e-9) || !Number.isFinite(q.y)) return;
       const cy = Y(Math.max(y0, Math.min(y1, q.y)));
       svg.appendChild(el('circle', { cx: X(q.x), cy, r: 6, class: 'gr-punto' + (q.hueco ? ' hueco' : q.fijo ? ' fijo' : '') }));
-      if (q.et) { const der = X(q.x) > W * 0.6, arriba = cy > mt + 30; svg.appendChild(el('text', { x: X(q.x) + (der ? -10 : 10), y: cy + (arriba ? -9 : 20), 'text-anchor': der ? 'end' : 'start', class: 'gr-actual' }, q.et)); }
+      if (q.et) { const x = X(q.x), l = x > W * 0.6 ? -1 : 1, a = cy > mt + 30 ? -9 : 20, b = a < 0 ? 20 : -9, an = (d) => (d < 0 ? 'end' : 'start'); svg.appendChild(el('text', { ...B.pon(q.et, '700 14px', [[l * 10, a, an(l)], [-l * 10, a, an(-l)], [l * 10, b, an(l)], [-l * 10, b, an(-l)], [0, a - (a < 0 ? 5 : -5), 'middle'], [0, b - (b < 0 ? 5 : -5), 'middle'], [l * 13, 5, an(l)], [-l * 13, 5, an(-l)], [l * 14, -25, an(l)], [-l * 14, -25, an(-l)], [l * 14, 36, an(l)], [-l * 14, 36, an(-l)], [0, -30, 'middle'], [0, 42, 'middle'], [l * 8, -41, an(l)], [-l * 8, -41, an(-l)], [l * 26, -32, an(l)], [-l * 26, -32, an(-l)], [0, -57, 'middle']].map(([u, v, c]) => [x + u, cy + v, c])), class: 'gr-actual' }, q.et)); }
     });
     if (S.param) return; // curva que no es función de x: no hay una sola lectura por x
     // Cursor: lee todas las series en la misma x.
