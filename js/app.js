@@ -215,13 +215,16 @@
     // El recorte de cada gráfica se busca por su id: la copia necesita el suyo, porque el original queda oculto.
     i.querySelectorAll('clipPath').forEach((c) => { const a = c.id; c.id = a + 'i'; i.querySelectorAll(`[clip-path="url(#${a})"]`).forEach((x) => x.setAttribute('clip-path', `url(#${a}i)`)); });
   }
+  /** La misma gráfica dibujada para el papel, con un ancho fijo: así no depende del tamaño de la pantalla. */
+  const enPapel = (spec, w, alto) => { const t = document.createElement('div'); t.style.cssText = `position:absolute;left:-9999px;top:0;width:${w}px`; document.body.appendChild(t); CALC.grafica(t, { ...spec, alto }); const h = t.innerHTML; t.remove(); return h; };
   function armarInforme() {
-    if (!M || !r) return; const P = CALC.PROYECTO, img = hay3d && M.escena ? CALC.tres.capturar() : null, g = [...document.querySelectorAll('#graficas figure')].map((f) => `<figure><figcaption>${f.querySelector('figcaption').innerHTML}</figcaption><div class="gr">${f.querySelector('.gr').innerHTML}</div></figure>`).join('');
+    if (!M || !r) return; const P = CALC.PROYECTO, img = hay3d && M.escena ? CALC.tres.capturar() : null, g = [...document.querySelectorAll('#graficas figure')].map((f) => `<figure><figcaption>${f.querySelector('figcaption').innerHTML}</figcaption><div class="gr">${enPapel(f.querySelector('.gr')._spec, 590, 250)}</div></figure>`).join('');
     const cab = `<h1>${rico(M.titulo)}</h1><p>${esc([P.titulo, P.curso, P.institucion, (P.autores || []).join(', '), new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join('. '))}.${P.enlace ? ` ${esc(P.enlace)}#${M.id}` : ''}</p>`;
     if (vista === 'lab' && CALC.est(M).practica) {
       // innerHTML copia los valores iniciales de las casillas, no lo que la persona escribió.
       $('practica').querySelectorAll('input').forEach((i) => i.setAttribute('value', i.value)); $('practica').querySelectorAll('option').forEach((o) => o.toggleAttribute('selected', o.selected));
-      $('informe').innerHTML = `${cab}<p class="firma"><span>Nombre:</span><span>Grupo:</span><span>Fecha:</span></p>${$('practica').innerHTML}`; return;
+      $('informe').innerHTML = `${cab}<p class="firma"><span>Nombre:</span><span>Grupo:</span><span>Fecha:</span></p>${$('practica').innerHTML}`;
+      const o = $('practica').querySelectorAll('.gr'); $('informe').querySelectorAll('.guia .gr').forEach((x, k) => { if (o[k] && o[k]._spec) x.innerHTML = enPapel(o[k]._spec, 460, 190); }); return;
     }
     $('informe').innerHTML = `${cab}${img ? `<img src="${img}" alt="Escena 3D">` : ''}<p>${$('viendo').innerHTML}</p><h2>Entradas</h2><table>${M.controles.filter((c) => !c.si || c.si(p)).map((c) => `<tr><td>${rico(c.et)}</td><td>${c.tipo === 'lista' ? esc(c.ops.find((x) => x[0] === p[c.id])[1]) : c.tipo === 'si' ? (p[c.id] ? 'sí' : 'no') : c.tipo === 'texto' ? esc(p[c.id]) : ver(c, p[c.id])} ${rico(c.un || '')}</td></tr>`).join('')}</table>${$('resultados').innerHTML}${$('revision').innerHTML}${$('modelo').innerHTML}${g}${$('teoria').innerHTML.replace(/<ol class="indice">.*?<\/ol>/s, '')}${$('supuestos').innerHTML}${$('fuentes').innerHTML}`;
   }

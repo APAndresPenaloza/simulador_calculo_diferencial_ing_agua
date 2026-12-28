@@ -1,15 +1,15 @@
 # Simulador de cálculo diferencial para Ingeniería del Agua
 
-Laboratorio web interactivo en 3D, en español y de nivel universitario. <!-- cuentas -->47 módulos con teoría y fuentes, 235 preguntas explicadas, 47 problemas resueltos, 425 clases de retos con números al azar, 12 experimentos con tus datos, 31 problemas con texto que se revisan línea por línea y 123 comprobaciones contra valores externos.<!-- /cuentas -->
+Laboratorio web interactivo en 3D, en español y de nivel universitario. <!-- cuentas -->47 módulos con teoría y fuentes, 235 preguntas explicadas, 47 problemas resueltos, 425 clases de retos con números al azar, 24 experimentos con tus datos, 31 problemas con texto que se revisan línea por línea y 123 comprobaciones contra valores externos.<!-- /cuentas -->
 
-**Abrir el simulador:** https://apandrespenaloza.github.io/simulador_calculo_diferencial_ing_agua/ (después de activar GitHub Pages)
+**Abrir el simulador:** https://apandrespenaloza.github.io/simulador_calculo_diferencial_ing_agua/
 
 ## Qué tiene cada módulo
 
 - **Simular:** escena 3D, controles, casos de ejemplo, resultados, revisión de criterios, gráficas y el procedimiento completo con tus números puestos.
 - **Teoría:** fundamento con sus ecuaciones, supuestos y límites del modelo, y referencias en APA 7.
 - **Practicar:** un problema resuelto que se destapa paso a paso, retos con números al azar en tres niveles (básico, intermedio de taller y avanzado de parcial), preguntas de teoría con explicación y preguntas de análisis con respuesta.
-- **Experimento**, en algunos módulos: guía con materiales, procedimiento y una hoja que calcula con tus propias mediciones.
+- **Experimento**, en la mitad de los módulos: guía con materiales caseros, procedimiento y una hoja que calcula con tus propias mediciones. Se imprime con espacio para el nombre y los datos.
 
 ## Herramientas
 
@@ -101,9 +101,9 @@ Para cambiar la distribución, edita `grupo`, `unidad` y `orden` al comienzo de 
 
 ## Usarlo
 
-Abre `index.html` con doble clic: no necesita instalación, servidor ni conexión.
+Ábrelo en la dirección de arriba: también se puede instalar en el celular y usar sin conexión. Una copia descargada funciona con doble clic en `index.html`, sin instalación ni servidor.
 
-Para publicarlo: **Settings → Pages → Deploy from a branch**, rama `main`, carpeta `/ (root)`. Publicado, también se puede instalar en el celular y abrir sin conexión.
+La página se publica sola con cada cambio en la rama `main` (Settings → Pages → Deploy from a branch, `main`, `/ (root)`).
 
 Un enlace puede abrir un módulo con valores o en una pestaña: `index.html#razones;c=cono;Q=20;h=1.5`, `index.html#cadena;vista=practicar`.
 
@@ -111,7 +111,7 @@ Un enlace puede abrir un módulo con valores o en una pestaña: `index.html#razo
 
 El motor (`js/calculo.js`) lee la función, la deriva con reglas exactas y arma los pasos. La página *Verificación* lo compara cada vez con valores calculados por fuera: SymPy, NumPy, datos publicados, ejercicios clásicos y cuentas a mano. Las pruebas recalculan casi todas las respuestas de los retos por otro camino. La página *Referencias* reúne la bibliografía y los módulos que usan cada fuente.
 
-Los datos de tanques, ríos, redes y municipios son ejemplos inventados, y los que vienen escritos en las hojas de los experimentos son un ejemplo que se reemplaza por las mediciones propias. Los límites de diseño del alcantarillado sanitario son los de la Resolución 0330 de 2017 (RAS), consultada en diciembre de 2026.
+Los datos de tanques, ríos, redes y municipios son ejemplos inventados, y los que vienen escritos en las hojas de los experimentos son un ejemplo que se reemplaza por las mediciones propias. Los límites de diseño del alcantarillado sanitario, las dotaciones y el volumen mínimo de los tanques son los de la Resolución 0330 de 2017 (RAS), consultada en diciembre de 2026.
 
 Para correr todas las pruebas: `node --test pruebas/motor.test.js`.
 
