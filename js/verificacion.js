@@ -16,5 +16,7 @@
     { grupo: 'motor', que: 'Derivada de 2^x en x = 3', calc: d('2^x', 3), ref: 5.54517744, tol: 1e-6, fuente: 'SymPy' },
     { grupo: 'motor', que: 'Derivada de arcsen(x/2) en x = 1', calc: d('arcsen(x/2)', 1), ref: 0.577350269, tol: 1e-6, fuente: 'SymPy' },
   ];
+  // Tabla de derivadas en x = 0,7, con SymPy
+  for (const [f, ref] of [['x^3', 1.47], ['raiz(x)', 0.5976143046672], ['1/x', -2.040816326531], ['e^x', 2.01375270747], ['2^x', 1.126020916875], ['ln(x)', 1.428571428571], ['log(x)', 0.6204206884332], ['sen(x)', 0.7648421872845], ['cos(x)', -0.6442176872377], ['tan(x)', 1.709449715863], ['cot(x)', -2.409543167952], ['sec(x)', 1.101257742402], ['csc(x)', -1.842920266932], ['arcsen(x)', 1.400280084028], ['arccos(x)', -1.400280084028], ['arctan(x)', 0.6711409395973]]) CALC.CASOS.push({ grupo: 'tabla', que: `Derivada de ${f} en x = 0,7`, calc: d(f, 0.7), ref, tol: 1e-9, fuente: 'SymPy' });
   CALC.verificar = () => CALC.CASOS.map((c) => { let v; try { v = c.calc(); } catch (e) { v = NaN; } return { ...c, v, ok: Math.abs(v - c.ref) <= (c.tol || 0) + 1e-12 }; });
 })(typeof window !== 'undefined' ? window : globalThis);

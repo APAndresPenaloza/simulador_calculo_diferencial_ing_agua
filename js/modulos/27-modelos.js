@@ -43,6 +43,7 @@
     }
     const n = P.length, ym = suma(P, (q) => q[1]) / n; o.res = P.map(([x, y]) => [x, y - o.f(x)]); o.sse = suma(o.res, (q) => q[1] ** 2); o.sst = suma(P, (q) => (q[1] - ym) ** 2); o.R2 = 1 - o.sse / o.sst; o.s = n > o.np ? Math.sqrt(o.sse / (n - o.np)) : null; return o;
   }
+  CALC.ajuste = { ajusta, lee, MOD }; // también lo usan las calculadoras y los experimentos
   const raz = (d) => (d.y[1] && d.x[1] ? `${d.y[1]} por ${{ años: 'año' }[d.x[1]] || d.x[1]}` : d.y[1]);
   const marco = (r, p) => { const a = Math.min(r.a, r.x0), b = Math.max(r.b, r.x0), e = (b - a) * 0.07, A = p.m === 'log' || p.m === 'pot' ? Math.max(a * 0.5, a - e) : a >= 0 ? Math.max(0, a - e) : a - e, B = b + e, pt = M.muestra(r.f, A, B, 160), y = [...r.P.map((q) => q[1]), r.y0, ...pt.map((q) => q[1]).filter((v) => v !== null)], c = Math.min(...y), d = Math.max(...y), k = (d - c) * 0.1; return { A, B, pt, c: c >= 0 && c - k < 0 ? 0 : c - k, d: d + k }; };
   // Referencias externas: conjunto I de Anscombe (1973) y ajustes hechos con NumPy.

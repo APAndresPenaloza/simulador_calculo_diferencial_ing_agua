@@ -3,7 +3,7 @@
   const { motor: M, analisis: A } = CALC, { N, frac } = M, th = (k) => 2 * Math.acos(1 - 2 * k), geo = (D, t) => { const a = (D * D * (t - Math.sin(t))) / 8, p = (D * t) / 2; return { a, p, R: a / p }; }, man = (D, t, S, n) => { const g = geo(D, t), V = (g.R ** (2 / 3) * Math.sqrt(S)) / n; return { ...g, V, Q: V * g.a }; };
   const FQ = (t) => 3 * t - 5 * t * Math.cos(t) + 2 * Math.sin(t), FV = (t) => t * Math.cos(t) - Math.sin(t), tQ = A.raices(FQ, 4, 6)[0], tV = A.raices(FV, 4, 6)[0], lle = (t) => (1 - Math.cos(t / 2)) / 2;
   CALC.modulo({
-    id: 'tuberia', grupo: 's3', unidad: 'U6', orden: 13.5, corto: 'Tubería parcialmente llena', titulo: 'Tubería parcialmente llena: caudal máximo',
+    id: 'tuberia', grupo: 'agua', unidad: 'U6', orden: 13.5, corto: 'Tubería parcialmente llena', titulo: 'Tubería parcialmente llena: caudal máximo',
     idea: 'En una tubería circular con flujo a superficie libre, el caudal de Manning no es máximo a sección llena: el máximo ocurre con y/D ≈ 0,94, porque cerca del llenado el perímetro mojado crece más rápido que el área.',
     controles: [{ id: 'D', et: 'Diámetro interior', un: 'm', min: 0.2, max: 2, paso: 0.05, ini: 0.6 }, { id: 'k', et: 'Llenado, y/D', un: '%', min: 1, max: 99, paso: 1, ini: 60 }, { id: 'S', et: 'Pendiente', un: '%', min: 0.05, max: 5, log: true, ini: 0.5 }, { id: 'n', et: 'n de Manning', min: 0.009, max: 0.02, paso: 0.001, ini: 0.013 }],
     escenarios: [['Al 60 %', { D: 0.6, k: 60, S: 0.5, n: 0.013 }], ['Caudal máximo', { D: 0.6, k: 94, S: 0.5, n: 0.013 }], ['Velocidad máxima', { D: 0.6, k: 81, S: 0.5, n: 0.013 }], ['Casi vacía', { D: 0.6, k: 10, S: 0.5, n: 0.013 }]],

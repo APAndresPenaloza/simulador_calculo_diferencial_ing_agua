@@ -4,7 +4,7 @@
   'use strict';
   const CALC = G.CALC, T = (CALC.TEORIA = CALC.TEORIA || {});
   /** Texto con LaTeX sin duplicar las barras; \sen se escribe como operador. */
-  const R = (CALC.crudo = (s, ...v) => String.raw(s, ...v).replace(/\\sen(?![a-zA-Z])/g, '\\operatorname{sen}'));
+  const R = CALC.crudo;
 
   T.desigualdades = {
     teoria: [

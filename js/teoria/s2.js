@@ -1,7 +1,7 @@
 /* Fundamento teórico del seguimiento 2 (unidades 3 y 4). El formato está explicado en s1.js. */
 (function (G) {
   'use strict';
-  const CALC = G.CALC, T = CALC.TEORIA, R = CALC.crudo;
+  const CALC = G.CALC, T = (CALC.TEORIA = CALC.TEORIA || {}), R = CALC.crudo;
 
   T.limites = {
     teoria: [

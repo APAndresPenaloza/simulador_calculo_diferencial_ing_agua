@@ -1,20 +1,32 @@
 # Simulador de cálculo diferencial para Ingeniería del Agua
 
-Laboratorio web interactivo en 3D, de nivel universitario. Cada módulo tiene controles, escena 3D, resultados, procedimiento con los números puestos, gráficas, fundamento teórico, supuestos del modelo, preguntas de análisis con respuesta, referencias en APA 7 y retos con corrección en tres niveles. Incluye un derivador que explica cada regla, una calculadora de límites indeterminados paso a paso, el estudio completo de cualquier función, el ajuste de modelos a datos propios y un simulacro de examen por seguimientos con nota sobre 5,0.
-
-**Cuaderno:** escribes tu procedimiento con un editor de ecuaciones y cada línea se revisa: si es correcta, y si no, qué error la explica.
-
-- *Problemas con texto:* 31 problemas de optimización, razones de cambio y modelos matemáticos, casi todos del agua, con datos distintos cada vez. Revisa el planteamiento (restricción, función objetivo, relación entre las cantidades), la derivada, el punto crítico, la justificación y la respuesta con sus unidades.
-- *Ejercicios:* derivar, calcular límites, resolver ecuaciones, hallar extremos y tangentes, derivar de forma implícita y simplificar. Se puede escribir el ejercicio de un taller propio.
-
-**Retos y simulacro:** nivel básico (una definición o fórmula directa), intermedio (de taller) y avanzado (de parcial). Los números cambian en cada intento y la respuesta se explica.
+Laboratorio web interactivo en 3D, en español y de nivel universitario. <!-- cuentas -->29 módulos con teoría y fuentes, 145 preguntas explicadas, 29 problemas resueltos, 246 clases de retos con números al azar, 6 experimentos con tus datos, 31 problemas con texto que se revisan línea por línea y 88 comprobaciones contra valores externos.<!-- /cuentas -->
 
 **Abrir el simulador:** https://apandrespenaloza.github.io/simulador_calculo_diferencial_ing_agua/ (después de activar GitHub Pages)
 
+## Qué tiene cada módulo
+
+- **Simular:** escena 3D, controles, casos de ejemplo, resultados, revisión de criterios, gráficas y el procedimiento completo con tus números puestos.
+- **Teoría:** fundamento con sus ecuaciones, supuestos y límites del modelo, y referencias en APA 7.
+- **Practicar:** un problema resuelto que se destapa paso a paso, retos con números al azar en tres niveles (básico, intermedio de taller y avanzado de parcial), preguntas de teoría con explicación y preguntas de análisis con respuesta.
+- **Experimento**, en algunos módulos: guía con materiales, procedimiento y una hoja que calcula con tus propias mediciones.
+
+## Herramientas
+
+- **Cuaderno:** escribes tu procedimiento con un editor de ecuaciones y cada línea se revisa: si es correcta, y si no, qué error la explica.
+  - *Problemas con texto:* optimización, razones de cambio y modelos matemáticos, casi todos del agua, con datos distintos cada vez. Revisa el planteamiento (restricción, función objetivo, relación entre las cantidades), la derivada, el punto crítico, la justificación y la respuesta con sus unidades.
+  - *Ejercicios:* derivar, calcular límites, resolver ecuaciones, hallar extremos y tangentes, derivar de forma implícita y simplificar. Se puede escribir el ejercicio de un taller propio.
+- **Simulacro de examen** por seguimientos, con preguntas de teoría y problemas, tiempo, nota sobre 5,0 y solución. Con un código, todo el que lo escriba recibe el mismo examen.
+- **Calculadoras** con los pasos: derivadas, límites, tangente y normal, ecuaciones, inecuaciones, valor absoluto, derivación implícita, Newton, Taylor, ajuste de datos, diferenciales, tanques y unidades.
+- **Tablas** de derivadas con su demostración breve y su gráfica, límites notables, álgebra, trigonometría y geometría de tanques.
+- **Formulario**, **glosario**, **referencias** y buscador (tecla `/`).
+- Avance por módulo guardado en el navegador, tema claro y oscuro, pantalla completa para exponer, descarga de imagen y CSV, enlace con los valores e informe para imprimir.
+
 ## Módulos
 
-Los módulos siguen las unidades del programa de Cálculo Diferencial Aplicado (41090209). Cada seguimiento evalúa dos unidades: el 1, las unidades 1 y 2; el 2, las unidades 3 y 4; el 3, las unidades 5 y 6. Es la misma división del [examen por seguimientos](https://apandrespenaloza.github.io/simuladores-segundo-semestre/?materia=calculo), que además tiene preguntas de teoría.
+Los módulos siguen las unidades del programa de Cálculo Diferencial Aplicado (41090209). Cada seguimiento evalúa dos unidades: el 1, las unidades 1 y 2; el 2, las unidades 3 y 4; el 3, las unidades 5 y 6. Es la misma división del [examen por seguimientos](https://apandrespenaloza.github.io/simuladores-segundo-semestre/?materia=calculo).
 
+<!-- programa -->
 | Seguimiento | Unidad | Módulo | Idea central |
 |---|---|---|---|
 | 1 | 1 | Desigualdades, intervalos y valor absoluto | La solución de una desigualdad es un conjunto de números que se expresa como un intervalo o una unión de intervalos. Así se especifican los rangos de operación de temperatura, nivel o presión. |
@@ -35,13 +47,24 @@ Los módulos siguen las unidades del programa de Cálculo Diferencial Aplicado (
 | 3 | 6 | Estudio completo de una función | El dominio, los límites y los signos de f′ y f″ determinan la forma de la gráfica: asíntotas, monotonía, extremos y concavidad. |
 | 3 | 6 | Optimización | Optimizar es expresar la magnitud de interés como función de una sola variable, hallar sus puntos críticos en el dominio factible y comprobar cuál da el máximo o el mínimo. |
 | 3 | 6 | Canal trapezoidal: sección hidráulica óptima | Para un área mojada, una pendiente y un coeficiente n fijos, la ecuación de Manning da el caudal máximo cuando el perímetro mojado es mínimo: es la sección hidráulica óptima. |
-| 3 | 6 | Tubería parcialmente llena: caudal máximo | En una tubería circular con flujo a superficie libre, el caudal de Manning no es máximo a sección llena: el máximo ocurre con y/D ≈ 0,94, porque cerca del llenado el perímetro mojado crece más rápido que el área. |
-| 3 | 6 | Oxígeno crítico en un río | Aguas abajo de un vertimiento, el déficit de oxígeno crece mientras el consumo supera a la reaireación y luego disminuye. El punto crítico ocurre donde dD/dt = 0. |
+<!-- /programa -->
+
+### Cálculo en el agua
+
+Aplicaciones de ingeniería. La unidad indica qué tema del curso usan.
+
+<!-- agua -->
+| Unidad | Módulo | Idea central |
+|---|---|---|
+| 6 | Tubería parcialmente llena: caudal máximo | En una tubería circular con flujo a superficie libre, el caudal de Manning no es máximo a sección llena: el máximo ocurre con y/D ≈ 0,94, porque cerca del llenado el perímetro mojado crece más rápido que el área. |
+| 6 | Oxígeno crítico en un río | Aguas abajo de un vertimiento, el déficit de oxígeno crece mientras el consumo supera a la reaireación y luego disminuye. El punto crítico ocurre donde dD/dt = 0. |
+<!-- /agua -->
 
 ### Temas complementarios (fuera del programa)
 
-Siguen disponibles en el simulador, pero no salen en el simulacro de cada seguimiento. El simulacro tiene una opción aparte para practicarlos.
+No salen en el simulacro de cada seguimiento. El simulacro tiene una opción aparte para practicarlos.
 
+<!-- comp -->
 | Módulo | Idea central |
 |---|---|
 | Secciones cónicas: los cortes del cono | Circunferencia, elipse, parábola e hipérbola son secciones planas de un mismo cono doble: el tipo de curva depende solo del ángulo del plano frente al de la generatriz. |
@@ -53,22 +76,25 @@ Siguen disponibles en el simulador, pero no salen en el simulacro de cada seguim
 | Polinomios de Taylor | El polinomio de Taylor de grado n coincide con la función y con sus primeras n derivadas en el centro. Cerca de él aproxima la función con un error que se puede acotar. |
 | Bolzano, Rolle y valor medio | Un teorema garantiza su conclusión solo si se cumplen sus hipótesis. Primero se comprueban la continuidad y la derivabilidad; después se busca el valor c. |
 | Método de Newton | El método de Newton aproxima una raíz de f(x) = 0: en cada paso reemplaza la función por su recta tangente y toma el corte de esa recta con el eje x. |
+<!-- /comp -->
 
-Para cambiar la distribución, edita `grupo`, `unidad` y `orden` al comienzo de cada archivo de `js/modulos/` (`grupo: 'comp'` marca un tema complementario), y los nombres de las unidades en `js/simulacro.js`.
+Para cambiar la distribución, edita `grupo`, `unidad` y `orden` al comienzo de cada archivo de `js/modulos/` (`grupo: 'agua'` marca una aplicación y `grupo: 'comp'`, un tema complementario).
 
 ## Usarlo
 
 Abre `index.html` con doble clic: no necesita instalación, servidor ni conexión.
 
-Para publicarlo: **Settings → Pages → Deploy from a branch**, rama `main`, carpeta `/ (root)`.
+Para publicarlo: **Settings → Pages → Deploy from a branch**, rama `main`, carpeta `/ (root)`. Publicado, también se puede instalar en el celular y abrir sin conexión.
 
-Un enlace puede abrir un módulo con valores: `index.html#razones;c=cono;Q=20;h=1.5`.
+Un enlace puede abrir un módulo con valores o en una pestaña: `index.html#razones;c=cono;Q=20;h=1.5`, `index.html#cadena;vista=practicar`.
 
 ## De dónde salen los números
 
 El motor (`js/calculo.js`) lee la función, la deriva con reglas exactas y arma los pasos. La página *Verificación* lo compara cada vez con valores calculados por fuera: SymPy, NumPy, datos publicados, ejercicios clásicos y cuentas a mano. Las pruebas recalculan casi todas las respuestas de los retos por otro camino. La página *Referencias* reúne la bibliografía y los módulos que usan cada fuente.
 
-Los datos de tanques, ríos, redes y municipios son ejemplos inventados. Los límites de diseño del alcantarillado sanitario son los de la Resolución 0330 de 2017 (RAS), consultada en diciembre de 2026. Para correr todas las pruebas: `node --test pruebas/motor.test.js`.
+Los datos de tanques, ríos, redes y municipios son ejemplos inventados, y los que vienen escritos en las hojas de los experimentos son un ejemplo que se reemplaza por las mediciones propias. Los límites de diseño del alcantarillado sanitario son los de la Resolución 0330 de 2017 (RAS), consultada en diciembre de 2026.
+
+Para correr todas las pruebas: `node --test pruebas/motor.test.js`.
 
 ## Archivos
 
@@ -81,14 +107,15 @@ Los datos de tanques, ríos, redes y municipios son ejemplos inventados. Los lí
 | `js/revisor.js` | Lee las ecuaciones, juzga cada línea y reconoce el error |
 | `js/planteo.js`, `js/problemas.js` | Revisa el planteamiento de problemas con texto; los problemas, sus errores típicos y sus dibujos |
 | `js/cuaderno.js` | Página del cuaderno, editor y ejercicios |
-| `js/tex.js` | Fórmulas en notación matemática |
+| `js/modulos/` | Un archivo por módulo: controles, cálculo, escena, gráficas y comprobaciones |
+| `js/teoria/` | Fundamento teórico, supuestos, preguntas de análisis y fuentes |
+| `js/estudio/` | Preguntas de teoría, problemas resueltos, experimentos y palabras del buscador |
 | `js/avanzados.js`, `js/intermedios.js` | Retos avanzados; retos básicos e intermedios, con comprobación |
-| `js/teoria/` | Fundamento teórico, supuestos, preguntas y fuentes de cada módulo |
-| `js/biblio.js` | Bibliografía en APA 7 |
-| `js/modulos/` | Un archivo por módulo |
+| `js/paginas.js`, `js/glosario.js`, `js/biblio.js` | Portada, calculadoras, tablas, formulario; glosario; bibliografía en APA 7 |
 | `js/simulacro.js` | Simulacro de examen |
 | `js/verificacion.js` | Valores de referencia |
-| `js/pizarra.js`, `js/escena3d.js`, `js/graficas.js`, `js/app.js` | Pizarra y vista 3D, gráficas y página |
+| `js/tex.js`, `js/graficas.js`, `js/pizarra.js`, `js/escena3d.js`, `js/estudio.js`, `js/app.js` | Fórmulas, gráficas, pizarra y vista 3D, pestañas de práctica y página |
+| `sw.js`, `app.webmanifest` | Copia para usar sin conexión e instalación en el celular |
 | `lib/` | Three.js, MathLive (editor de ecuaciones) y tipografías, con sus licencias |
 
 ## Autor

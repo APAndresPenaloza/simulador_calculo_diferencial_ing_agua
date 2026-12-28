@@ -2,6 +2,8 @@
 (function (G) {
   'use strict';
   const CALC = G.CALC, F = CALC.formato, memo = new Map();
+  /** Plantilla para escribir LaTeX sin duplicar las barras: CALC.crudo`\\frac{1}{x}`. Admite \\sen. */
+  CALC.crudo = (s, ...v) => String.raw(s, ...v).replace(/\\sen(?![a-zA-Z])/g, '\\operatorname{sen}');
   /** tex('\\frac{a}{b}', true): fórmula lista para mostrar; true la pone en su propio renglón. */
   CALC.tex = (s, bloque) => {
     const k = (bloque ? 'b' : 'i') + s; if (memo.has(k)) return memo.get(k); let h;

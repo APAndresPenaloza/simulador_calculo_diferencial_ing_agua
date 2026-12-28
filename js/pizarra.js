@@ -4,13 +4,18 @@
   'use strict';
   const CALC = (G.CALC = G.CALC || {}), T = CALC.tres, { util } = CALC.formato;
   T.C = { f: '#FFC94D', g: '#5CC8F2', tan: '#FF5C9E', ok: '#7BE0A8', mal: '#FF8A6B', gris: '#B9AEDD', eje: '#E8E2FA' };
+  /** Tablero de esquinas redondeadas: recibe la sombra de las curvas. */
+  const tablero = (W, H) => {
+    const s = new THREE.Shape(), x = W / 2, y = H / 2, q = 0.16; s.moveTo(-x + q, -y); s.lineTo(x - q, -y); s.quadraticCurveTo(x, -y, x, -y + q); s.lineTo(x, y - q); s.quadraticCurveTo(x, y, x - q, y); s.lineTo(-x + q, y); s.quadraticCurveTo(-x, y, -x, y - q); s.lineTo(-x, -y + q); s.quadraticCurveTo(-x, -y, -x + q, -y);
+    return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 8 }), T.mat('#36296B', { rug: 0.6, acabado: 'mate' }));
+  };
   T.pizarra = ({ w = 7, h = 4.2 } = {}) => {
     const g = new THREE.Group(), P = new Map(); let us = new Set(), v = [-1, 1, -1, 1];
     const X = (x) => ((x - v[0]) / (v[1] - v[0]) - 0.5) * w, Y = (y) => ((y - v[2]) / (v[3] - v[2])) * h;
-    const fondo = T.caja(w + 0.5, h + 0.5, 0.08, '#3B2E6B', { op: 0.55, rug: 0.8 }); fondo.position.set(0, h / 2, -0.55); fondo.renderOrder = -1; const som = T.sombra(w * 0.62); som.position.set(0, -0.42, 0.2); g.add(fondo, som);
+    g.add(tablero(w + 0.5, h + 0.5)); g.children[0].position.set(0, h / 2, -0.62); T.apoyo(-0.36);
     const pieza = (k, crear) => { let m = P.get(k); if (!m) { m = crear(); P.set(k, m); g.add(m); } us.add(k); m.visible = true; return m; };
     const V3 = (a) => new THREE.Vector3(...a), arriba = new THREE.Vector3(0, 1, 0);
-    const barra = (k, a, b, color, r) => { const m = pieza(k, () => new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 12), T.mat(color, { emis: 0.35, propio: true }))), A = V3(a), B = V3(b), d = B.clone().sub(A), L = d.length(); if (L < 1e-6) { m.visible = false; return m; } m.scale.set(r, L, r); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(arriba, d.normalize()); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; };
+    const barra = (k, a, b, color, r) => { const m = pieza(k, () => { const q = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 14), T.mat(color, { emis: 0.35, propio: true })); q.userData.sinSombra = r < 0.024; return q; }), A = V3(a), B = V3(b), d = B.clone().sub(A), L = d.length(); if (L < 1e-6) { m.visible = false; return m; } m.scale.set(r, L, r); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(arriba, d.normalize()); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; };
     const paso = (d) => { const r = d / 5, p = 10 ** Math.floor(Math.log10(r)), k = r / p; return p * (k < 1.5 ? 1 : k < 3.5 ? 2 : k < 7.5 ? 5 : 10); };
     const o = { g, w, h, X, Y, P: (x, y, z = 0) => [X(x), Y(y), z], ve: () => v,
       empieza(q, ej = ['x', 'y']) {
@@ -34,8 +39,8 @@
         m.geometry.dispose(); m.geometry = new THREE.BufferGeometry(); m.geometry.setAttribute('position', new THREE.Float32BufferAttribute(Pn, 3)); m.geometry.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); m.visible = seg.length > 0; m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m;
       },
       dentro: (x, y) => x >= v[0] - 1e-9 && x <= v[1] + 1e-9 && y >= v[2] - 1e-9 && y <= v[3] + 1e-9,
-      punto(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), T.mat(color, { emis: 0.3, rug: 0.3, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; },
-      hueco(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.TorusGeometry(1, 0.28, 12, 32), T.mat(color, { emis: 0.45, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); return m; },
+      punto(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), T.mat(color, { emis: 0.3, rug: 0.3, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; },
+      hueco(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.TorusGeometry(1, 0.28, 14, 48), T.mat(color, { emis: 0.45, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); return m; },
       segm: (k, x0, y0, x1, y1, color, r = 0.035, z = 0.36) => barra(k, [X(x0), Y(y0), z], [X(x1), Y(y1), z], color, r),
       /** Recta por (x, y) con pendiente m, de largo L en pantalla y recortada a la pizarra. */
       recta(k, x, y, m, color, { L = 3.2, r = 0.04, z = 0.36 } = {}) { const kx = w / (v[1] - v[0]), ky = h / (v[3] - v[2]), a = Number.isFinite(m) ? kx : 0, b = Number.isFinite(m) ? m * ky : 1, n = Math.hypot(a, b), ux = a / n, uy = b / n, cx = X(x), cy = Y(y); const lim = (s) => { let t = L / 2; if (ux * s > 1e-9) t = Math.min(t, (w / 2 - cx) / (ux * s)); if (ux * s < -1e-9) t = Math.min(t, (-w / 2 - cx) / (ux * s)); if (uy * s > 1e-9) t = Math.min(t, (h - cy) / (uy * s)); if (uy * s < -1e-9) t = Math.min(t, -cy / (uy * s)); return Math.max(0, t); }; const p = lim(1), q = lim(-1); const e = barra(k, [cx - ux * q, cy - uy * q, z], [cx + ux * p, cy + uy * p, z], color, r); if (!o.dentro(x, y)) e.visible = false; return e; },
