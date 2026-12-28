@@ -44,7 +44,7 @@
     $('menu').onclick = () => menu(!document.body.classList.contains('con-menu')); $('riel').addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('pleno')) pleno(); else menu(false); } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(document.activeElement.tagName)) { e.preventDefault(); menu(true); $('busca').focus(); } });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('pleno'); CALC.tres.medir(); });
-    eventos(); CALC.cuaderno.eventos($('cuaderno')); buscador(); pie(P); G.addEventListener('hashchange', ruta); G.addEventListener('beforeprint', () => { if (!$('modulo').hidden) armarInforme(); else if (!$('examen').hidden && CALC.simulacro.imprimible) $('informe').innerHTML = CALC.simulacro.imprimible(); else $('informe').innerHTML = $('pagina').innerHTML; }); ruta();
+    eventos(); CALC.cuaderno.eventos($('cuaderno')); buscador(); pie(P); G.addEventListener('hashchange', ruta); G.addEventListener('beforeprint', imprimible); ruta();
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !embebido && P.enlace) navigator.serviceWorker.register('sw.js').catch(() => { /* sin copia para usar sin conexión */ });
   };
   const tema = (t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; if ($('tema')) $('tema').textContent = `Tema: ${{ light: 'claro', dark: 'oscuro' }[t] || 'el del equipo'}`; };
@@ -74,7 +74,7 @@
   const sinTex = (t) => String(t).replace(/\$([^$]+)\$/g, (_, x) => x.replace(/\\operatorname\{(\w+)\}/g, '$1').replace(/\\(?:frac|sqrt|left|right|text)|[\\{}]/g, ' ').replace(/\s+/g, ' ').trim());
   let IDX = null;
   const indice = () => IDX || (IDX = CALC.MODULOS.flatMap((m) => [{ t: m.titulo, s: `Módulo, ${m.grupo === 'comp' ? 'complementario' : m.grupo === 'agua' ? 'aplicación al agua' : 'unidad ' + m.unidad.slice(1)}`, h: `#${m.id}`, k: normal(`${m.corto} ${m.titulo} ${m.idea} ${CALC.est(m).claves || ''}`), w: 3 }, ...(CALC.fun(m).teoria || []).map((x) => ({ t: sinTex(x.t), s: `Teoría de ${F.plano(m.corto)}`, h: `#${m.id};vista=teoria`, k: normal(sinTex(x.t)), w: 1.4 }))])
-    .concat((CALC.GLOSARIO || []).map(([t, d]) => ({ t, s: 'Glosario', h: `#glosario;t=${encodeURIComponent(t)}`, k: normal(t), w: 1.6 })), PAGS().map(([id, t, d]) => ({ t, s: 'Herramienta', h: `#${id}`, k: normal(`${t} ${d || ''}`), w: 2 })), [{ t: 'Simulacro de examen', s: 'Herramienta', h: '#simulacro', k: 'simulacro examen seguimiento parcial quiz nota', w: 2 }, { t: 'Cuaderno: revisar mis pasos', s: 'Herramienta', h: '#cuaderno', k: 'cuaderno editor ecuaciones revisar procedimiento pasos corregir taller ejercicio', w: 2 }]));
+    .concat((CALC.GLOSARIO || []).map(([t, d]) => ({ t, s: 'Glosario', h: `#glosario;t=${encodeURIComponent(t)}`, k: normal(t), w: 1.6 })), PAGS().map(([id, t, d]) => ({ t, s: 'Herramienta', h: `#${id}`, k: normal(`${t} ${d || ''}`), w: 2 })), (CALC.recorridos ? CALC.recorridos() : []).map((x) => ({ t: x.t, s: `Recorrido de ${x.l.length} temas`, h: `#${x.l[0].id};recorrido=${x.id}`, k: normal(`recorrido ${x.t} ${x.d}`), w: 2 })), [{ t: 'Simulacro de examen', s: 'Herramienta', h: '#simulacro', k: 'simulacro examen seguimiento parcial quiz nota', w: 2 }, { t: 'Cuaderno: revisar mis pasos', s: 'Herramienta', h: '#cuaderno', k: 'cuaderno editor ecuaciones revisar procedimiento pasos corregir taller ejercicio', w: 2 }]));
   function hallar(q) {
     const ps = normal(q).split(/\s+/).filter(Boolean); if (!ps.length) return [];
     return indice().map((x) => { const t = normal(x.t); let n = 0; for (const w of ps) { const i = x.k.indexOf(w); if (i < 0 && !t.includes(w)) return null; n += t.startsWith(w) ? 4 : new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t) ? 3 : t.includes(w) ? 1.5 : 1; } return { x, n: n * x.w }; }).filter(Boolean).sort((a, b) => b.n - a.n).slice(0, 9).map((o) => o.x);
@@ -90,13 +90,14 @@
   const PEST = [['simular', 'Simular', () => true], ['teoria', 'Teoría', (m) => (CALC.fun(m).teoria || []).length], ['practicar', 'Practicar', (m) => CALC.nivelesDe(m).length || CALC.est(m).quiz], ['lab', 'Experimento', (m) => CALC.est(m).practica]];
   function mostrar(m, q) {
     const otro = M !== m; M = m; p = limpio(m, q || (guardado.p || {})[m.id]); marcar(m.id); solo('modulo'); llevar3d($('vista')); titulo(m.titulo); document.body.classList.toggle('sin-escena', !hay3d || !m.escena);
-    $('unidad').textContent = unidadDe(m); $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
+    const rec = q && q.recorrido && CALC.recorrido ? CALC.recorrido(q.recorrido) : null, enRec = rec && rec.l.includes(m), l = enRec ? rec.l : CALC.MODULOS.filter((x) => seg(x) === seg(m)), i = l.indexOf(m), dir = (x) => `#${x.id}${enRec ? ';recorrido=' + rec.id : ''}`;
+    $('unidad').textContent = enRec ? `${rec.t}, paso ${i + 1} de ${l.length}` : unidadDe(m); $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
     $('casos').innerHTML = (m.escenarios || []).map(([n], i) => `<button type="button" data-caso="${i}">${rico(n)}</button>`).join('');
     $('ojo').innerHTML = m.ojo ? `<h2>Error común</h2><p>${rico(m.ojo)}</p>` : ''; retoAct = null; $('reto').innerHTML = ''; fundamento(m);
     if (CALC.estudio) CALC.estudio.modulo(m, { quiz: $('quiz'), resuelto: $('resuelto'), preguntas: $('preguntas'), practica: $('practica'), propio: $('propio') }, app);
-    const l = CALC.MODULOS.filter((x) => seg(x) === seg(m)), i = l.indexOf(m), ir = (x, t, c) => (x ? `<a href="#${x.id}" class="${c}" title="${esc(F.plano(x.corto))}" aria-label="${t}: ${esc(F.plano(x.corto))}">${c === 'ant' ? '‹' : '›'}</a>` : `<span class="${c}" aria-hidden="true"></span>`);
+    const ir = (x, t, c) => (x ? `<a href="${dir(x)}" class="${c}" title="${esc(F.plano(x.corto))}" aria-label="${t}: ${esc(F.plano(x.corto))}">${c === 'ant' ? '‹' : '›'}</a>` : `<span class="${c}" aria-hidden="true"></span>`);
     $('pestanas').innerHTML = `<div role="tablist" aria-label="Partes del módulo">${PEST.filter((x) => x[2](m)).map(([v, t]) => `<button type="button" role="tab" id="t-${v}" data-vista="${v}" aria-controls="v-${v}">${t}</button>`).join('')}</div><div class="saltos">${ir(l[i - 1], 'Módulo anterior', 'ant')}${ir(l[i + 1], 'Módulo siguiente', 'sig')}</div>`;
-    $('sigue').innerHTML = [[l[i - 1], 'Anterior'], [l[i + 1], 'Siguiente']].map(([x, t]) => (x ? `<a href="#${x.id}"><small>${t}</small>${rico(x.corto)}</a>` : '<span></span>')).join('');
+    $('sigue').innerHTML = [[l[i - 1], 'Anterior'], [l[i + 1], 'Siguiente']].map(([x, t]) => (x ? `<a href="${dir(x)}"><small>${t}</small>${rico(x.corto)}</a>` : enRec && t === 'Siguiente' ? '<a href="#inicio"><small>Fin del recorrido</small>Volver al inicio</a>' : '<span></span>')).join('');
     ver3(q && q.vista && PEST.some((x) => x[0] === q.vista && x[2](m)) ? q.vista : 'simular'); pintarControles(); calcular(true); if (CALC.nivelesDe(m).length) nuevoReto(); if (CALC.estudio) { CALC.estudio.marca(m.id, 'v'); avances(); }
     if (otro) { G.scrollTo(0, 0); $('ficha').scrollTop = 0; }
   }
@@ -203,10 +204,20 @@
     const v = !document.body.classList.contains('pleno'); document.body.classList.toggle('pleno', v); const e = document.documentElement;
     if (v && e.requestFullscreen) e.requestFullscreen().catch(() => { /* queda en la ventana */ }); else if (!v && document.fullscreenElement) document.exitFullscreen(); setTimeout(CALC.tres.medir, 60);
   }
+  /** Copia en #informe lo que se va a imprimir. */
+  function imprimible() {
+    const i = $('informe'); if (!$('modulo').hidden) armarInforme(); else i.innerHTML = !$('examen').hidden ? CALC.simulacro.imprimible() : !$('cuaderno').hidden ? CALC.cuaderno.imprimible() : $('pagina').innerHTML;
+    // El recorte de cada gráfica se busca por su id: la copia necesita el suyo, porque el original queda oculto.
+    i.querySelectorAll('clipPath').forEach((c) => { const a = c.id; c.id = a + 'i'; i.querySelectorAll(`[clip-path="url(#${a})"]`).forEach((x) => x.setAttribute('clip-path', `url(#${a}i)`)); });
+  }
   function armarInforme() {
     if (!M || !r) return; const P = CALC.PROYECTO, img = hay3d && M.escena ? CALC.tres.capturar() : null, g = [...document.querySelectorAll('#graficas figure')].map((f) => `<figure><figcaption>${f.querySelector('figcaption').innerHTML}</figcaption><div class="gr">${f.querySelector('.gr').innerHTML}</div></figure>`).join('');
-    const cab = `<h1>${rico(M.titulo)}</h1><p>${esc([P.titulo, P.curso, P.institucion, (P.autores || []).join(', '), new Date().toLocaleString('es-CO')].filter(Boolean).join('. '))}${P.enlace ? `. ${esc(P.enlace)}#${M.id}` : ''}</p>`;
-    if (vista === 'lab' && CALC.est(M).practica) { $('informe').innerHTML = cab + $('practica').innerHTML; return; }
+    const cab = `<h1>${rico(M.titulo)}</h1><p>${esc([P.titulo, P.curso, P.institucion, (P.autores || []).join(', '), new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join('. '))}.${P.enlace ? ` ${esc(P.enlace)}#${M.id}` : ''}</p>`;
+    if (vista === 'lab' && CALC.est(M).practica) {
+      // innerHTML copia los valores iniciales de las casillas, no lo que la persona escribió.
+      $('practica').querySelectorAll('input').forEach((i) => i.setAttribute('value', i.value)); $('practica').querySelectorAll('option').forEach((o) => o.toggleAttribute('selected', o.selected));
+      $('informe').innerHTML = `${cab}<p class="firma"><span>Nombre:</span><span>Grupo:</span><span>Fecha:</span></p>${$('practica').innerHTML}`; return;
+    }
     $('informe').innerHTML = `${cab}${img ? `<img src="${img}" alt="Escena 3D">` : ''}<p>${$('viendo').innerHTML}</p><h2>Entradas</h2><table>${M.controles.filter((c) => !c.si || c.si(p)).map((c) => `<tr><td>${rico(c.et)}</td><td>${c.tipo === 'lista' ? esc(c.ops.find((x) => x[0] === p[c.id])[1]) : c.tipo === 'si' ? (p[c.id] ? 'sí' : 'no') : c.tipo === 'texto' ? esc(p[c.id]) : ver(c, p[c.id])} ${rico(c.un || '')}</td></tr>`).join('')}</table>${$('resultados').innerHTML}${$('revision').innerHTML}${$('modelo').innerHTML}${g}${$('teoria').innerHTML.replace(/<ol class="indice">.*?<\/ol>/s, '')}${$('supuestos').innerHTML}${$('fuentes').innerHTML}`;
   }
   function pie(P) {

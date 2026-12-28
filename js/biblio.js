@@ -12,6 +12,8 @@
     chapracanale: 'Chapra, S. C. y Canale, R. P. (2015). <i>Métodos numéricos para ingenieros</i> (7.ª ed.). McGraw-Hill.',
     burden: 'Burden, R. L., Faires, J. D. y Burden, A. M. (2017). <i>Análisis numérico</i> (10.ª ed.). Cengage Learning.',
     anscombe: 'Anscombe, F. J. (1973). Graphs in statistical analysis. <i>The American Statistician, 27</i>(1), 17–21. https://doi.org/10.1080/00031305.1973.10478966',
+    mott: 'Mott, R. L. y Untener, J. A. (2015). <i>Mecánica de fluidos</i> (7.ª ed.). Pearson Educación.',
+    noaa: 'National Ocean Service. (s. f.). <i>Tides and water levels: Frequency of tides – The lunar day</i>. National Oceanic and Atmospheric Administration. https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html',
     chow: 'Chow, V. T. (1994). <i>Hidráulica de canales abiertos</i>. McGraw-Hill.',
     manning: 'Manning, R. (1891). On the flow of water in open channels and pipes. <i>Transactions of the Institution of Civil Engineers of Ireland, 20</i>, 161–207.',
     colebrook: 'Colebrook, C. F. (1939). Turbulent flow in pipes, with particular reference to the transition region between the smooth and rough pipe laws. <i>Journal of the Institution of Civil Engineers, 11</i>(4), 133–156. https://doi.org/10.1680/ijoti.1939.13150',

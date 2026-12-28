@@ -3,6 +3,8 @@
   'use strict';
   const CALC = G.CALC, E = (CALC.ESTUDIO = CALC.ESTUDIO || {}), i = (s) => `<i>${s}</i>`;
   const S = {
+    reales: ['ℝ', 'intervalos unión intersección complemento diferencia conjuntos numéricos racionales irracionales recta numérica'], inecuaciones: ['+ −', 'desigualdad cuadrática racional tabla de signos cementerio factores puntos críticos polinomio'], dominio: [i('D') + '<sub>f</sub>', 'rango imagen restricciones raíz logaritmo denominador existe'],
+    cuadratica: [i('x') + '²', 'parábola vértice raíces discriminante lineal pendiente chorro alcance forma canónica fórmula general'], exponencial: [i('e') + '<sup>' + i('x') + '</sup>', 'logaritmo semivida duplicación crecimiento decaimiento ln DBO cloro bacterias'], trigonometrica: ['sen', 'coseno seno periodo amplitud desfase marea onda radianes ciclo'],
     desigualdades: ['|' + i('x') + '|', 'inecuaciones intervalos tolerancia rango valor absoluto recta numérica'], funciones: [i('f') + '(' + i('x') + ')', 'traslación reflexión dilatación gráfica parábola'], compuesta: [i('f') + '∘' + i('g'), 'inversa composición dominio logaritmo exponencial'], modelos: [i('R') + '²', 'regresión mínimos cuadrados ajuste exponencial lineal datos'],
     limites: ['lím', 'laterales factorizar conjugado seno entre x hueco'], asintotas: ['∞', 'vertical horizontal oblicua racional'], continuidad: ['lím = ' + i('f'), 'trozos salto evitable empalme tarifa'], limlibre: ['0/0', 'indeterminada L’Hôpital hospital'],
     derivada: ['Δ/' + i('h'), 'secante tangente cociente incremental pendiente razón de cambio'], reglas: [i('f') + '′', 'producto cociente potencia derivar calculadora'], cadena: [i('f') + '′' + i('g') + '′', 'compuesta función interna externa'],

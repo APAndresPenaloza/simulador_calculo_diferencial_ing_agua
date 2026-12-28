@@ -18,12 +18,13 @@
     const barra = (k, a, b, color, r) => { const m = pieza(k, () => { const q = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 14), T.mat(color, { emis: 0.35, propio: true })); q.userData.sinSombra = r < 0.024; return q; }), A = V3(a), B = V3(b), d = B.clone().sub(A), L = d.length(); if (L < 1e-6) { m.visible = false; return m; } m.scale.set(r, L, r); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(arriba, d.normalize()); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; };
     const paso = (d) => { const r = d / 5, p = 10 ** Math.floor(Math.log10(r)), k = r / p; return p * (k < 1.5 ? 1 : k < 3.5 ? 2 : k < 7.5 ? 5 : 10); };
     const o = { g, w, h, X, Y, P: (x, y, z = 0) => [X(x), Y(y), z], ve: () => v,
-      empieza(q, ej = ['x', 'y']) {
-        v = q.slice(); us = new Set(); const px = paso(v[1] - v[0]), py = paso(v[3] - v[2]), ex = Math.max(v[2], Math.min(v[3], 0)), ey = Math.max(v[0], Math.min(v[1], 0)); let i = 0;
+      /** Prepara la ventana [x0, x1, y0, y1]. Con { ejeY: false } solo hay eje x, abajo: para rectas numéricas y tablas de signos. */
+      empieza(q, ej = ['x', 'y'], { ejeY = true } = {}) {
+        v = q.slice(); us = new Set(); const px = paso(v[1] - v[0]), py = paso(v[3] - v[2]), ex = ejeY ? Math.max(v[2], Math.min(v[3], 0)) : v[2], ey = Math.max(v[0], Math.min(v[1], 0)); let i = 0;
         for (let x = Math.ceil(v[0] / px - 1e-9) * px; x <= v[1] + 1e-9; x += px) { const c = Math.abs(x) < px / 1e6 ? 0 : x; barra('vx' + i, [X(c), 0, -0.48], [X(c), h, -0.48], '#7B6BB8', 0.008); if (c !== 0) o.letra('nx' + i, X(c), Math.max(0.14, Y(ex) - 0.17), util(Number(c.toPrecision(8)), 4), { alto: 0.25, z: -0.3 }); i++; }
-        i = 0; for (let y = Math.ceil(v[2] / py - 1e-9) * py; y <= v[3] + 1e-9; y += py) { const c = Math.abs(y) < py / 1e6 ? 0 : y; barra('hy' + i, [-w / 2, Y(c), -0.48], [w / 2, Y(c), -0.48], '#7B6BB8', 0.008); if (c !== 0) o.letra('ny' + i, Math.max(-w / 2 + 0.22, X(ey) - 0.27), Y(c), util(Number(c.toPrecision(8)), 4), { alto: 0.25, z: -0.3 }); i++; }
-        barra('ex', [-w / 2, Y(ex), -0.42], [w / 2, Y(ex), -0.42], T.C.eje, 0.022); barra('ey', [X(ey), 0, -0.42], [X(ey), h, -0.42], T.C.eje, 0.022);
-        o.letra('lx', w / 2 + 0.05, Y(ex) + 0.24, ej[0], { alto: 0.32, z: -0.3 }); o.letra('ly', X(ey) + 0.24, h + 0.06, ej[1], { alto: 0.32, z: -0.3 }); return o;
+        i = 0; if (ejeY) for (let y = Math.ceil(v[2] / py - 1e-9) * py; y <= v[3] + 1e-9; y += py) { const c = Math.abs(y) < py / 1e6 ? 0 : y; barra('hy' + i, [-w / 2, Y(c), -0.48], [w / 2, Y(c), -0.48], '#7B6BB8', 0.008); if (c !== 0) o.letra('ny' + i, Math.max(-w / 2 + 0.22, X(ey) - 0.27), Y(c), util(Number(c.toPrecision(8)), 4), { alto: 0.25, z: -0.3 }); i++; }
+        barra('ex', [-w / 2, Y(ex), -0.42], [w / 2, Y(ex), -0.42], T.C.eje, 0.022); if (ejeY) barra('ey', [X(ey), 0, -0.42], [X(ey), h, -0.42], T.C.eje, 0.022);
+        o.letra('lx', w / 2 + 0.05, Y(ex) + 0.24, ej[0], { alto: 0.32, z: -0.3 }); if (ejeY) o.letra('ly', X(ey) + 0.24, h + 0.06, ej[1], { alto: 0.32, z: -0.3 }); return o;
       },
       termina() { for (const [k, m] of P) if (!us.has(k)) m.visible = false; return o; },
       /** Curva como pista con ancho en z; se recorta a la ventana y se interrumpe donde el punto es null. */
@@ -42,6 +43,13 @@
       punto(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), T.mat(color, { emis: 0.3, rug: 0.3, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; },
       hueco(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.TorusGeometry(1, 0.28, 14, 48), T.mat(color, { emis: 0.45, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); return m; },
       segm: (k, x0, y0, x1, y1, color, r = 0.035, z = 0.36) => barra(k, [X(x0), Y(y0), z], [X(x1), Y(y1), z], color, r),
+      /** Recta numérica a la altura y con los intervalos de S: extremo lleno si está incluido y hueco si no. */
+      fila(k, y, S, color, r = 0.075) {
+        o.segm(k + 'l', v[0], y, v[1], y, T.C.gris, 0.018, 0.12); S.forEach(([a, b, i, j], n) => {
+          const x0 = Math.max(v[0], a), x1 = Math.min(v[1], b), fin = (x, si, l) => { if (x >= v[0] - 1e-9 && x <= v[1] + 1e-9) (si ? o.punto : o.hueco)(k + l + n + si, x, y, color, si ? r * 2.1 : r * 2, 0.2); };
+          if (x1 - x0 > 1e-9) o.segm(k + 's' + n, x0, y, x1, y, color, r, 0.2); fin(a, i, 'a'); if (b !== a) fin(b, j, 'b');
+        }); return o;
+      },
       /** Recta por (x, y) con pendiente m, de largo L en pantalla y recortada a la pizarra. */
       recta(k, x, y, m, color, { L = 3.2, r = 0.04, z = 0.36 } = {}) { const kx = w / (v[1] - v[0]), ky = h / (v[3] - v[2]), a = Number.isFinite(m) ? kx : 0, b = Number.isFinite(m) ? m * ky : 1, n = Math.hypot(a, b), ux = a / n, uy = b / n, cx = X(x), cy = Y(y); const lim = (s) => { let t = L / 2; if (ux * s > 1e-9) t = Math.min(t, (w / 2 - cx) / (ux * s)); if (ux * s < -1e-9) t = Math.min(t, (-w / 2 - cx) / (ux * s)); if (uy * s > 1e-9) t = Math.min(t, (h - cy) / (uy * s)); if (uy * s < -1e-9) t = Math.min(t, -cy / (uy * s)); return Math.max(0, t); }; const p = lim(1), q = lim(-1); const e = barra(k, [cx - ux * q, cy - uy * q, z], [cx + ux * p, cy + uy * p, z], color, r); if (!o.dentro(x, y)) e.visible = false; return e; },
       letra(k, wx, wy, t, { alto = 0.36, color = '#FFFFFF', z = 0.5, fondo: f = '' } = {}) { const m = pieza(k, () => T.etiqueta(t, { alto, color, fondo: f })); m.texto(t); m.position.set(wx, wy, z); return m; },

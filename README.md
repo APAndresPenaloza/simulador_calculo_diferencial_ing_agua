@@ -1,6 +1,6 @@
 # Simulador de cálculo diferencial para Ingeniería del Agua
 
-Laboratorio web interactivo en 3D, en español y de nivel universitario. <!-- cuentas -->29 módulos con teoría y fuentes, 145 preguntas explicadas, 29 problemas resueltos, 246 clases de retos con números al azar, 6 experimentos con tus datos, 31 problemas con texto que se revisan línea por línea y 88 comprobaciones contra valores externos.<!-- /cuentas -->
+Laboratorio web interactivo en 3D, en español y de nivel universitario. <!-- cuentas -->35 módulos con teoría y fuentes, 175 preguntas explicadas, 35 problemas resueltos, 311 clases de retos con números al azar, 8 experimentos con tus datos, 31 problemas con texto que se revisan línea por línea y 100 comprobaciones contra valores externos.<!-- /cuentas -->
 
 **Abrir el simulador:** https://apandrespenaloza.github.io/simulador_calculo_diferencial_ing_agua/ (después de activar GitHub Pages)
 
@@ -20,6 +20,7 @@ Laboratorio web interactivo en 3D, en español y de nivel universitario. <!-- cu
 - **Calculadoras** con los pasos: derivadas, límites, tangente y normal, ecuaciones, inecuaciones, valor absoluto, derivación implícita, Newton, Taylor, ajuste de datos, diferenciales, tanques y unidades.
 - **Tablas** de derivadas con su demostración breve y su gráfica, límites notables, álgebra, trigonometría y geometría de tanques.
 - **Formulario**, **glosario**, **referencias** y buscador (tecla `/`).
+- **Recorridos:** varios temas en orden para responder una sola pregunta, como diseñar una conducción o seguir un contaminante. Para agregar el de una clase, escribe una línea en `js/recorridos.js`.
 - Avance por módulo guardado en el navegador, tema claro y oscuro, pantalla completa para exponer, descarga de imagen y CSV, enlace con los valores e informe para imprimir.
 
 ## Módulos
@@ -29,9 +30,15 @@ Los módulos siguen las unidades del programa de Cálculo Diferencial Aplicado (
 <!-- programa -->
 | Seguimiento | Unidad | Módulo | Idea central |
 |---|---|---|---|
+| 1 | 1 | Números reales e intervalos | Un intervalo reúne todos los números reales entre dos extremos. Cuando varias condiciones deben cumplirse a la vez se toma la intersección; cuando basta una, la unión. |
 | 1 | 1 | Desigualdades, intervalos y valor absoluto | La solución de una desigualdad es un conjunto de números que se expresa como un intervalo o una unión de intervalos. Así se especifican los rangos de operación de temperatura, nivel o presión. |
+| 1 | 1 | Inecuaciones polinómicas y racionales | Con todo a un lado y la expresión factorizada, el signo solo puede cambiar en los ceros del numerador y del denominador. Esos puntos parten la recta y basta estudiar el signo en cada tramo. |
+| 1 | 2 | Dominio y rango de una función | El dominio es el conjunto de valores de x para los que la función existe. Cada operación que no siempre se puede hacer impone una condición, y el dominio es la intersección de todas. |
+| 1 | 2 | Función lineal y función cuadrática | La función lineal tiene razón de cambio constante: su pendiente. La cuadrática cambia a un ritmo que varía de forma uniforme, y su vértice es el valor máximo o mínimo. |
 | 1 | 2 | Transformación de funciones | Los parámetros de y = a·g(b(x − h)) + k trasladan, dilatan y reflejan la gráfica de una función base. Los externos (a, k) actúan sobre la imagen; los internos (b, h), sobre la variable. |
 | 1 | 2 | Función compuesta y función inversa | Componer es aplicar una función al resultado de otra, y el orden importa. La inversa deshace la función: existe solo si a cada valor de y le corresponde un único valor de x. |
+| 1 | 2 | Función exponencial y función logarítmica | Una magnitud es exponencial cuando en tiempos iguales cambia en la misma proporción. El logaritmo es su inversa: responde en cuánto tiempo se llega a un valor. |
+| 1 | 2 | Funciones trigonométricas y fenómenos periódicos | El seno y el coseno describen lo que se repite: la marea, el consumo del día, una onda. Bastan cuatro números: valor medio, amplitud, periodo y desfase. |
 | 1 | 2 | Modelos matemáticos a partir de datos | Un modelo resume un conjunto de mediciones en una función. El método de mínimos cuadrados da los parámetros que hacen mínima la suma de los cuadrados de los residuos. |
 | 2 | 3 | Límite en un punto | El límite es el valor al que tienden las imágenes cuando x se aproxima a un punto. No depende de cuánto vale la función en ese punto ni de si está definida ahí. |
 | 2 | 3 | Asíntotas y límites al infinito | Cuando \|x\| crece, un cociente de polinomios se comporta como el cociente de sus términos de mayor grado. Cerca de un cero del denominador que no se cancela, la función no está acotada. |
@@ -102,7 +109,7 @@ Para correr todas las pruebas: `node --test pruebas/motor.test.js`.
 |---|---|
 | `js/proyecto.js` | Título, curso, autores |
 | `js/calculo.js` | Motor de cálculo simbólico |
-| `js/analisis.js` | Límites, raíces, asíntotas, extremos y Taylor |
+| `js/analisis.js` | Límites, raíces, asíntotas, extremos, Taylor e intervalos |
 | `js/conicas.js` | Elementos y clasificación de las cónicas |
 | `js/revisor.js` | Lee las ecuaciones, juzga cada línea y reconoce el error |
 | `js/planteo.js`, `js/problemas.js` | Revisa el planteamiento de problemas con texto; los problemas, sus errores típicos y sus dibujos |
@@ -111,7 +118,7 @@ Para correr todas las pruebas: `node --test pruebas/motor.test.js`.
 | `js/teoria/` | Fundamento teórico, supuestos, preguntas de análisis y fuentes |
 | `js/estudio/` | Preguntas de teoría, problemas resueltos, experimentos y palabras del buscador |
 | `js/avanzados.js`, `js/intermedios.js` | Retos avanzados; retos básicos e intermedios, con comprobación |
-| `js/paginas.js`, `js/glosario.js`, `js/biblio.js` | Portada, calculadoras, tablas, formulario; glosario; bibliografía en APA 7 |
+| `js/paginas.js`, `js/recorridos.js`, `js/glosario.js`, `js/biblio.js` | Portada, calculadoras, tablas y formulario; recorridos; glosario; bibliografía en APA 7 |
 | `js/simulacro.js` | Simulacro de examen |
 | `js/verificacion.js` | Valores de referencia |
 | `js/tex.js`, `js/graficas.js`, `js/pizarra.js`, `js/escena3d.js`, `js/estudio.js`, `js/app.js` | Fórmulas, gráficas, pizarra y vista 3D, pestañas de práctica y página |

@@ -38,7 +38,7 @@
   }
   const tiene = (a) => a.t === 'x' || (a.a ? (Array.isArray(a.a) ? a.a.some(tiene) : tiene(a.a)) : a.t === '^' ? tiene(a.b) || tiene(a.e) : false);
   const redondo = (x) => { if (x === null || !fin(x)) return x; for (const k of [1, 2, 3, 4, 5, 6, 8, 9, 10, 12]) { const r = Math.round(x * k) / k; if (Math.abs(r - x) < 3e-6 * Math.max(1, Math.abs(x))) return r || 0; } return x; };
-  const lado = (f, c, s) => { if (fin(c)) return tendencia(Array.from({ length: 45 }, (_, k) => f(c + s * 0.27 * 2 ** -k))); return tendencia(Array.from({ length: 40 }, (_, k) => f(s * 1.37 * 2 ** (k + 1)))); };
+  const lado = (f, c, s) => { if (fin(c)) return tendencia(Array.from({ length: c ? Math.max(24, Math.min(45, Math.floor(Math.log2(0.27e12 / Math.abs(c))))) : 45 }, (_, k) => f(c + s * 0.27 * 2 ** -k))); return tendencia(Array.from({ length: 40 }, (_, k) => f(s * 1.37 * 2 ** (k + 1)))); };
   /** limite(árbol, c): { izq, der, L, via, pasos }. Con c = ±Infinity usa un solo lado. */
   function limite(a, c) {
     const f = (x) => val(a, x), pasos = [], inf = !fin(c), s = c === -Infinity ? -1 : 1; let [N, D] = partes(a), via = 'num', L, prep = null;
@@ -51,7 +51,7 @@
     if (D) for (let i = 0; i < 6; i++) {
       const [p, q] = forma(N, D), cero = p !== null && q !== null && chico(p) && chico(q), infs = p !== null && q !== null && Math.abs(p) === Infinity && Math.abs(q) === Infinity;
       if (cero || infs) { const n1 = der(N), d1 = der(D); if (JSON.stringify(n1).length + JSON.stringify(d1).length > 9000) break; pasos.push({ forma: cero ? '0/0' : '∞/∞', N, D, n1, d1 }); let u = CALC.motor.divide(n1, d1); [N, D] = partes(u); if (!D) { const z = inf ? lado((x) => val(N, x), c, s) : val(N, c); if (z !== null && !Number.isNaN(z)) { L = z; via = 'lhopital'; } break; } continue; }
-      if (p !== null && q !== null && fin(p) && fin(q) && !chico(q)) { L = p / q; via = pasos.length ? 'lhopital' : 'cociente'; } else if (inf && p !== null && fin(p) && q !== null && Math.abs(q) === Infinity) { L = 0; via = pasos.length ? 'lhopital' : 'cociente'; } break;
+      if (p !== null && q !== null && fin(p) && fin(q) && !chico(q)) { L = p / q; via = pasos.length ? 'lhopital' : 'cociente'; } else if (p !== null && fin(p) && q !== null && Math.abs(q) === Infinity) { L = 0; via = pasos.length ? 'lhopital' : 'cociente'; } break;
     }
     if (inf) { if ([1e3, 1e4, 1e5].every((x) => Number.isNaN(f(s * x)))) return { izq: undefined, der: undefined, L: undefined, via: 'num', pasos: [] }; const y = lado(f, c, s); if (via === 'num' || (y !== null && Math.abs(y - L) > 1e-4 * Math.max(1, Math.abs(L)))) { L = redondo(y); if (via !== 'num') { via = 'num'; pasos.length = 0; } } return { izq: L, der: L, L, via, pasos, prep: via === 'num' ? null : prep }; }
     let i = lado(f, c, -1), d = lado(f, c, 1); const hayI = [1e-3, 1e-5].some((h) => !Number.isNaN(f(c - h))), hayD = [1e-3, 1e-5].some((h) => !Number.isNaN(f(c + h)));
@@ -75,5 +75,27 @@
   }
   /** Coeficientes de Taylor f⁽ᵏ⁾(a)/k! hasta n + 1. */
   function taylor(a, c, n) { const D = [a], o = []; let k = a, fa = 1; for (let i = 0; i <= n + 1; i++) { if (i) { k = der(k); fa *= i; if (JSON.stringify(k).length > 60000) throw new Error('Las derivadas de esta función se vuelven muy largas: baja el grado del polinomio.'); D.push(k); } const y = val(k, c); if (!fin(y)) throw new Error(`En a = ${M.N(c)} no existe la derivada de orden ${i}. Cambia el centro.`); o.push({ d: y, c: y / fa }); } return { o, D }; }
-  CALC.analisis = { tiene, partes, raices, rotos, limite, estudio, taylor, limpio, redondo };
+  // ------------------------------------------------------------ Conjuntos de números: listas de intervalos [a, b, incluye a, incluye b]
+  const cond = { ge: (y) => y >= -1e-12, gt: (y) => y > 1e-12, le: (y) => y <= 1e-12, lt: (y) => y < -1e-12, ne: (y) => Math.abs(y) > 1e-12 };
+  /** Conjunto donde la función cumple la relación con 0: { o: intervalos, ps: puntos críticos, T: signo en cada tramo, rt: donde se rompe, ce: ceros }. */
+  function signos(a, rel, W = 60) {
+    const f = (x) => val(a, x), rt = rotos(a, -W, W), ce = raices(f, -W, W, 9000).filter((x) => !rt.some((q) => Math.abs(q - x) < 1e-6)), dom = []; let ant = null; for (let k = 0; k <= 6000; k++) { const x = -W + (2 * W * k) / 6000 + 1e-4, h = fin(f(x)); if (ant !== null && h !== ant) { let l = x - (2 * W) / 6000, r = x; for (let j = 0; j < 60; j++) { const m = (l + r) / 2; if (fin(f(m)) === ant) l = m; else r = m; } const c = limpio((l + r) / 2); if (![...rt, ...ce].some((q) => Math.abs(q - c) < 1e-5)) dom.push(c); } ant = h; }
+    const ps = [...new Set([...rt, ...ce, ...dom].map((x) => Number(x.toPrecision(10))))].sort((p, q) => p - q), ok = (x) => { const y = f(x); return fin(y) && cond[rel](Math.abs(y) < 1e-9 ? 0 : y); }, b = [-Infinity, ...ps, Infinity], o = [], T = [];
+    for (let i = 1; i < b.length; i++) { const x = b[i - 1] === -Infinity ? (b[i] === Infinity ? 0.123 : b[i] - 1) : b[i] === Infinity ? b[i - 1] + 1 : (b[i - 1] + b[i]) / 2, si = ok(x), y = f(x); T.push([b[i - 1], b[i], x, fin(y) ? Math.sign(y) : NaN, si]); if (si) { const u = o[o.length - 1]; if (u && u[1] === b[i - 1] && ok(b[i - 1])) u[1] = b[i]; else o.push([b[i - 1], b[i], ok(b[i - 1]), false]); o[o.length - 1][3] = ok(b[i]); } else if (b[i - 1] !== -Infinity && ok(b[i - 1]) && !(o.length && o[o.length - 1][1] === b[i - 1])) o.push([b[i - 1], b[i - 1], true, true]); }
+    return { o, ps, T, rt, ce };
+  }
+  const dentro = (S, x) => S.some(([a, b, i, j]) => (x > a || (i && x === a)) && (x < b || (j && x === b)));
+  /** opera([A, B], (enA, enB) => enA && enB): los números que cumplen la condición. Sirve para unión, intersección, diferencia y complemento. */
+  function opera(L, f) {
+    const ps = [...new Set(L.flat().flatMap((t) => [t[0], t[1]]).filter(fin))].sort((p, q) => p - q), ok = (x) => !!f(...L.map((S) => dentro(S, x))), b = [-Infinity, ...ps, Infinity], o = [];
+    for (let k = 1; k < b.length; k++) {
+      const p = b[k - 1], q = b[k], m = p === -Infinity ? (q === Infinity ? 0 : q - 1) : q === Infinity ? p + 1 : (p + q) / 2, ini = fin(p) && ok(p), u = o[o.length - 1];
+      if (ok(m)) { if (u && u[1] === p && ini) u[1] = q; else o.push([p, q, ini, false]); o[o.length - 1][3] = fin(q) && ok(q); } else if (ini && !(u && u[1] === p)) o.push([p, p, true, true]);
+    }
+    return o;
+  }
+  /** Escribe el conjunto en notación de intervalos. */
+  const conjunto = (l) => { const N = M.N; if (!l.length) return '∅'; if (l.length === 1 && l[0][0] === -Infinity && l[0][1] === Infinity) return 'ℝ'; return l.map(([a, b, i, j]) => (a === b ? `{${N(a)}}` : `${i && fin(a) ? '[' : '('}${a === -Infinity ? '−∞' : N(a)}; ${b === Infinity ? '+∞' : N(b)}${j && fin(b) ? ']' : ')'}`)).join(' ∪ '); };
+  const largo = (S) => S.reduce((s, t) => s + (t[1] - t[0]), 0);
+  CALC.analisis = { tiene, partes, raices, rotos, limite, estudio, taylor, limpio, redondo, signos, opera, dentro, conjunto, largo };
 })(typeof window !== 'undefined' ? window : globalThis);
