@@ -9,13 +9,15 @@
     const s = new THREE.Shape(), x = W / 2, y = H / 2, q = 0.16; s.moveTo(-x + q, -y); s.lineTo(x - q, -y); s.quadraticCurveTo(x, -y, x, -y + q); s.lineTo(x, y - q); s.quadraticCurveTo(x, y, x - q, y); s.lineTo(-x + q, y); s.quadraticCurveTo(-x, y, -x, y - q); s.lineTo(-x, -y + q); s.quadraticCurveTo(-x, -y, -x + q, -y);
     return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 8 }), T.mat('#36296B', { rug: 0.6, acabado: 'mate' }));
   };
+  /** Dónde se ve un punto desde la cámara inicial: [x, y, aumento]. */
+  const pantalla = ({ x, y, z }) => { const { az, pol, dist: d, x: x0, y: y0 } = T.CAM, s = Math.sin(pol), c = Math.cos(pol), a = Math.sin(az), b = Math.cos(az), p = x - x0 - d * s * a, q = y - y0 - d * c, r = z - d * s * b, k = -d / (p * s * a + q * c + r * s * b); return [(p * b - r * a) * k, (q * s - (p * a + r * b) * c) * k, k]; };
   T.pizarra = ({ w = 7, h = 4.2 } = {}) => {
     const g = new THREE.Group(), P = new Map(); let us = new Set(), v = [-1, 1, -1, 1];
     const X = (x) => ((x - v[0]) / (v[1] - v[0]) - 0.5) * w, Y = (y) => ((y - v[2]) / (v[3] - v[2])) * h;
     g.add(tablero(w + 0.5, h + 0.5)); g.children[0].position.set(0, h / 2, -0.62); T.apoyo(-0.36);
     const pieza = (k, crear) => { let m = P.get(k); if (!m) { m = crear(); P.set(k, m); g.add(m); } us.add(k); m.visible = true; return m; };
     const V3 = (a) => new THREE.Vector3(...a), arriba = new THREE.Vector3(0, 1, 0);
-    const barra = (k, a, b, color, r) => { const m = pieza(k, () => { const q = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 14), T.mat(color, { emis: 0.35, propio: true })); q.userData.sinSombra = r < 0.024; return q; }), A = V3(a), B = V3(b), d = B.clone().sub(A), L = d.length(); if (L < 1e-6) { m.visible = false; return m; } m.scale.set(r, L, r); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(arriba, d.normalize()); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; };
+    const barra = (k, a, b, color, r) => { const m = pieza(k, () => { const q = new THREE.Mesh(T.geo('trazo', () => new THREE.CylinderGeometry(1, 1, 1, 14)), T.mat(color, { emis: 0.35, propio: true })); q.userData.sinSombra = r < 0.024; return q; }), A = V3(a), B = V3(b), d = B.clone().sub(A), L = d.length(); if (L < 1e-6) { m.visible = false; return m; } m.scale.set(r, L, r); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(arriba, d.normalize()); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; };
     const paso = (d) => { const r = d / 5, p = 10 ** Math.floor(Math.log10(r)), k = r / p; return p * (k < 1.5 ? 1 : k < 3.5 ? 2 : k < 7.5 ? 5 : 10); };
     const o = { g, w, h, X, Y, P: (x, y, z = 0) => [X(x), Y(y), z], ve: () => v,
       /** Prepara la ventana [x0, x1, y0, y1]. Con { ejeY: false } solo hay eje x, abajo: para rectas numéricas y tablas de signos. */
@@ -26,7 +28,14 @@
         barra('ex', [-w / 2, Y(ex), -0.42], [w / 2, Y(ex), -0.42], T.C.eje, 0.022); if (ejeY) barra('ey', [X(ey), 0, -0.42], [X(ey), h, -0.42], T.C.eje, 0.022);
         o.letra('lx', w / 2 + 0.05, Y(ex) + 0.24, ej[0], { alto: 0.32, z: -0.3 }); if (ejeY) o.letra('ly', X(ey) + 0.24, h + 0.06, ej[1], { alto: 0.32, z: -0.3 }); return o;
       },
-      termina() { for (const [k, m] of P) if (!us.has(k)) m.visible = false; return o; },
+      /** Esconde lo que no se nombró y evita textos encimados, vistos desde la cámara inicial: un letrero tapa a los números del eje que quedan debajo, y la letra del eje y pasa al otro lado. */
+      termina() {
+        for (const [k, m] of P) if (!us.has(k)) m.visible = false;
+        const caja = ({ position: q, scale: s }) => { const [a, b, k] = pantalla(q); return [a, b, (s.x / 2) * k, (s.y / 2) * k]; }, choca = (m, l) => { const a = caja(m); return l.some((b) => Math.abs(a[0] - b[0]) < 0.82 * (a[2] + b[2]) && Math.abs(a[1] - b[1]) < 0.75 * (a[3] + b[3])); };
+        const S = [...P].filter(([, m]) => m.visible && m.isSprite), fijo = /^(n[xy]\d+|l[xy])$/, letreros = S.filter(([k]) => !fijo.test(k)).map(([, m]) => caja(m)), ly = P.get('ly'), lx = P.get('lx');
+        if (ly && ly.visible && choca(ly, letreros)) { ly.position.x -= 0.5; ly.visible = !choca(ly, letreros); } const ejes = [lx, ly].filter((m) => m && m.visible).map(caja);
+        S.forEach(([k, m]) => { if (/^n[xy]\d+$/.test(k)) m.visible = !choca(m, letreros) && !choca(m, ejes); }); return o;
+      },
       /** Curva como pista con ancho en z; se recorta a la ventana y se interrumpe donde el punto es null. */
       curva(k, pts, color, { fondo: d = 0.62, gr = 0.045, z = 0 } = {}) {
         const m = pieza(k, () => { const q = new THREE.Mesh(new THREE.BufferGeometry(), T.mat(color, { rug: 0.42, emis: 0.22, propio: true, lado: 2 })); q.frustumCulled = false; return q; });
@@ -48,7 +57,7 @@
         m.geometry.dispose(); m.geometry = new THREE.BufferGeometry(); m.geometry.setAttribute('position', new THREE.Float32BufferAttribute(Pn, 3)); m.geometry.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); m.visible = l.length > 1; m.material.color.copy(T.col(color)); return m;
       },
       dentro: (x, y) => x >= v[0] - 1e-9 && x <= v[1] + 1e-9 && y >= v[2] - 1e-9 && y <= v[3] + 1e-9,
-      punto(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), T.mat(color, { emis: 0.3, rug: 0.3, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; },
+      punto(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(T.geo('punto', () => new THREE.SphereGeometry(1, 28, 18)), T.mat(color, { emis: 0.3, rug: 0.3, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; },
       hueco(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.TorusGeometry(1, 0.28, 14, 48), T.mat(color, { emis: 0.45, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); return m; },
       segm: (k, x0, y0, x1, y1, color, r = 0.035, z = 0.36) => barra(k, [X(x0), Y(y0), z], [X(x1), Y(y1), z], color, r),
       /** Recta numérica a la altura y con los intervalos de S: extremo lleno si está incluido y hueco si no. */
@@ -65,5 +74,5 @@
     };
     return o;
   };
-  T.CAM = { az: 0.36, pol: 1.32, dist: 9.6, y: 2, ancho: 7.7 };
+  T.CAM = { az: 0.36, pol: 1.32, dist: 9.3, x: 0.55, y: 1.98, ancho: 7.35 };
 })(typeof window !== 'undefined' ? window : globalThis);

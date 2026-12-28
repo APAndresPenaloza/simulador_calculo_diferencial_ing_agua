@@ -76,7 +76,7 @@
         (z) => { const a = z.ent(-4, 0), c = a + z.ent(2, 5), b = c + z.ent(2, 6); return { q: `La solución de (${par(-a)})(${par(-b)}) ÷ (${par(-c)}) ≤ 0 tiene una parte acotada. ¿Cuánto mide?`, r: b - c, ...EX, e: `Puntos críticos: ${N(a)}, ${N(c)} y ${N(b)}. La expresión es negativa en (−∞; ${N(a)}] y en (${N(c)}; ${N(b)}]: la parte acotada mide ${b - c}.`, ck: () => mide((x) => x > c && ((x - a) * (x - b)) / (x - c) <= 0), ct: 1e-3 }; },
       ],
     },
-    escena: { cam: CALC.tres.CAM,
+    escena: { cam: { ...CALC.tres.CAM, dist: 9.4, x: 0.11, y: 1.97, ancho: 8.15 },
       crear(T, g) { const o = T.pizarra(); g.add(o.g); return o; },
       actualizar(o, r, p) {
         const T = CALC.tres, [a, b] = r.vx, F = [...(r.k < 0 ? [{ menos: 1 }] : []), ...r.F].slice(0, 5), n = F.length, alto = 3.9, y = (i) => alto - 0.32 - (i * (alto - 1.15)) / Math.max(1, n), gr = n > 3 ? 0.075 : 0.095; o.empieza([a, b, 0, 4], ['x', ''], { ejeY: false });

@@ -44,7 +44,7 @@
     $('menu').onclick = () => menu(!document.body.classList.contains('con-menu')); $('riel').addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('pleno')) pleno(); else menu(false); } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(document.activeElement.tagName)) { e.preventDefault(); menu(true); $('busca').focus(); } });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('pleno'); CALC.tres.medir(); });
-    eventos(); CALC.cuaderno.eventos($('cuaderno')); buscador(); pie(P); G.addEventListener('hashchange', ruta); G.addEventListener('beforeprint', imprimible); ruta();
+    eventos(); CALC.cuaderno.eventos($('hoja-cuaderno')); buscador(); pie(P); G.addEventListener('hashchange', ruta); G.addEventListener('beforeprint', imprimible); ruta();
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !embebido && P.enlace) navigator.serviceWorker.register('sw.js').catch(() => { /* sin copia para usar sin conexión */ });
   };
   const tema = (t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; if ($('tema')) $('tema').textContent = `Tema: ${{ light: 'claro', dark: 'oscuro' }[t] || 'el del equipo'}`; };
@@ -63,7 +63,7 @@
     const r = $('riel'), a = A.getBoundingClientRect(), c = r.getBoundingClientRect(); if (r.scrollHeight > r.clientHeight && (a.top < c.top + 8 || a.bottom > c.bottom - 8)) r.scrollTop += a.top - c.top - r.clientHeight / 2;
   };
   const avances = () => { if (CALC.estudio) document.querySelectorAll('#lista a[data-id] .hecho').forEach((i) => { const k = CALC.estudio.avance(i.parentNode.dataset.id); i.style.setProperty('--k', k * 100 + '%'); i.hidden = !k; }); };
-  const solo = (id) => { ['modulo', 'pagina', 'examen', 'cuaderno'].forEach((x) => { $(x).hidden = x !== id; }); document.body.dataset.pag = id; if (document.body.classList.contains('pleno')) pleno(); };
+  const solo = (id) => { [['modulo'], ['pagina'], ['examen'], ['cuaderno', 'hoja-cuaderno']].forEach(([x, e = x]) => { $(e).hidden = x !== id; }); document.body.dataset.pag = id; if (document.body.classList.contains('pleno')) pleno(); };
   const titulo = (t) => { const b = (CALC.PROYECTO || {}).titulo; document.title = t ? `${F.plano(t)} | ${b}` : b; };
   // El lienzo 3D es uno solo: pasa de la portada al módulo y vuelve.
   const llevar3d = (donde) => { const e = $('escena'); if (e.parentNode !== donde) { donde.prepend(e); CALC.tres.medir(); } };
@@ -72,7 +72,7 @@
   }
   function simulacro() { marcar('simulacro'); solo('examen'); M = null; titulo('Simulacro de examen'); CALC.simulacro.abrir($('examen')); G.scrollTo(0, 0); }
 
-  function cuaderno() { marcar('cuaderno'); solo('cuaderno'); M = null; titulo('Cuaderno: revisa tu procedimiento'); CALC.cuaderno.abrir($('cuaderno'), CALC.azar()); G.scrollTo(0, 0); }
+  function cuaderno() { marcar('cuaderno'); solo('cuaderno'); M = null; titulo('Cuaderno: revisa tu procedimiento'); CALC.cuaderno.abrir($('hoja-cuaderno'), CALC.azar()); G.scrollTo(0, 0); }
 
   // ---------------------------------------------------------------- Buscador
   const normal = (t) => F.plano(String(t)).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -163,8 +163,8 @@
     $('viendo').innerHTML = rico(M.viendo(r, p));
     $('modelo').innerHTML = `<h2>Procedimiento</h2>${CALC.cuaderno.DES[M.id] ? '<div><button type="button" class="btn sec" data-a="cuaderno">Hacerlo yo y revisar mis pasos</button></div>' : ''}` + M.modelo(r, p).map((x) => `<div class="ec"><h3>${rico(x.t)}</h3><div class="gen">${flecha(rico(x.f))}</div>${x.s ? `<div class="sus">${flecha(rico(x.s))}</div>` : ''}</div>`).join('');
     const g = M.grafica ? [].concat(M.grafica(r, p)).filter(Boolean) : []; spec = g;
-    if ($('graficas').children.length !== g.length) $('graficas').innerHTML = g.map(() => '<figure><figcaption></figcaption><div class="gr"></div><details><summary>Ver datos</summary><div class="tabla"></div></details></figure>').join('');
-    g.forEach((s, i) => { const f = $('graficas').children[i]; f.querySelector('figcaption').innerHTML = rico(s.titulo); CALC.grafica(f.querySelector('.gr'), s); const d = f.querySelector('details'); const t = () => { if (d.open) d.querySelector('.tabla').innerHTML = tabla(CALC.grafica.tabla(spec[i])); }; d.ontoggle = t; t(); });
+    if ($('zona-graficas').children.length !== g.length) $('zona-graficas').innerHTML = g.map(() => '<figure><figcaption></figcaption><div class="gr"></div><details><summary>Ver datos</summary><div class="tabla"></div></details></figure>').join('');
+    g.forEach((s, i) => { const f = $('zona-graficas').children[i]; f.querySelector('figcaption').innerHTML = rico(s.titulo); CALC.grafica(f.querySelector('.gr'), s); const d = f.querySelector('details'); const t = () => { if (d.open) d.querySelector('.tabla').innerHTML = tabla(CALC.grafica.tabla(spec[i])); }; d.ontoggle = t; t(); });
     if (hay3d && M.escena) { if (nuevo) CALC.tres.mostrar(M.id, M.escena, r, p); else CALC.tres.actualizar(r, p); }
     if (!$('acciones').children.length) $('acciones').innerHTML = [['copiar', 'Copiar resultados'], ...(embebido ? [] : [['enlace', 'Copiar enlace con estos valores'], ['csv', 'Descargar CSV'], ['imprimir', 'Imprimir informe']]), ['reiniciar', 'Restablecer']].map(([a, t]) => `<button type="button" data-a="${a}">${t}</button>`).join('');
     guardar();
@@ -211,14 +211,14 @@
   }
   /** Copia en #informe lo que se va a imprimir. */
   function imprimible() {
-    const i = $('informe'); if (!$('modulo').hidden) armarInforme(); else i.innerHTML = !$('examen').hidden ? CALC.simulacro.imprimible() : !$('cuaderno').hidden ? CALC.cuaderno.imprimible() : $('pagina').innerHTML;
+    const i = $('informe'); if (!$('modulo').hidden) armarInforme(); else i.innerHTML = !$('examen').hidden ? CALC.simulacro.imprimible() : !$('hoja-cuaderno').hidden ? CALC.cuaderno.imprimible() : $('pagina').innerHTML;
     // El recorte de cada gráfica se busca por su id: la copia necesita el suyo, porque el original queda oculto.
     i.querySelectorAll('clipPath').forEach((c) => { const a = c.id; c.id = a + 'i'; i.querySelectorAll(`[clip-path="url(#${a})"]`).forEach((x) => x.setAttribute('clip-path', `url(#${a}i)`)); });
   }
   /** La misma gráfica dibujada para el papel, con un ancho fijo: así no depende del tamaño de la pantalla. */
   const enPapel = (spec, w, alto) => { const t = document.createElement('div'); t.style.cssText = `position:absolute;left:-9999px;top:0;width:${w}px`; document.body.appendChild(t); CALC.grafica(t, { ...spec, alto }); const h = t.innerHTML; t.remove(); return h; };
   function armarInforme() {
-    if (!M || !r) return; const P = CALC.PROYECTO, img = hay3d && M.escena ? CALC.tres.capturar() : null, g = [...document.querySelectorAll('#graficas figure')].map((f) => `<figure><figcaption>${f.querySelector('figcaption').innerHTML}</figcaption><div class="gr">${enPapel(f.querySelector('.gr')._spec, 590, 250)}</div></figure>`).join('');
+    if (!M || !r) return; const P = CALC.PROYECTO, img = hay3d && M.escena ? CALC.tres.capturar() : null, g = [...document.querySelectorAll('#zona-graficas figure')].map((f) => `<figure><figcaption>${f.querySelector('figcaption').innerHTML}</figcaption><div class="gr">${enPapel(f.querySelector('.gr')._spec, 590, 250)}</div></figure>`).join('');
     const cab = `<h1>${rico(M.titulo)}</h1><p>${esc([P.titulo, P.curso, P.institucion, (P.autores || []).join(', '), new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join('. '))}.${P.enlace ? ` ${esc(P.enlace)}#${M.id}` : ''}</p>`;
     if (vista === 'lab' && CALC.est(M).practica) {
       // innerHTML copia los valores iniciales de las casillas, no lo que la persona escribió.
@@ -230,7 +230,7 @@
   }
   function pie(P) {
     const a = (P.autores || []).join(', '), d = (P.docentes || []).join(', ');
-    $('pie').innerHTML = [[a && `Autores: ${esc(a)}.`, d && `Docentes: ${esc(d)}.`, (a || d) && P.periodo && esc(P.periodo) + '.'].filter(Boolean).join(' '), 'Herramienta de estudio: los modelos son simplificados y no reemplazan un diseño ni un aforo.'].filter(Boolean).map((x) => `<p>${x}</p>`).join('');
+    $('pie').innerHTML = [[a && `${P.autores.length > 1 ? 'Autores' : 'Autor'}: ${esc(a)}.`, d && `${P.docentes.length > 1 ? 'Docentes' : 'Docente'}: ${esc(d)}.`, (a || d) && P.periodo && esc(P.periodo) + '.'].filter(Boolean).join(' '), 'Herramienta de estudio: los modelos son simplificados y no reemplazan un diseño ni un aforo.'].filter(Boolean).map((x) => `<p>${x}</p>`).join('');
   }
   const app = (CALC.app = { $, guardado, escribir, seg, GRUPOS, embebido, valor, flecha, tabla, aviso, X, copiar: alPortapapeles, avances, unidadDe, normal, llevar3d, hay3d: () => hay3d });
   // Acceso para pruebas y documentación.

@@ -38,7 +38,7 @@
         (z) => { const n = z.ent(1, 5); return { q: `¿Cuál es el valor máximo de f′, si f(x) = ${4 * n}·arctan(x)?`, r: 4 * n, ...EX, e: `f′(x) = ${4 * n}/(1 + x²), que es máxima en x = 0: ${4 * n}. Ahí f tiene su inflexión.`, ck: () => { const g = der(`${4 * n}*arctan(x)`); let m = 0; for (let x = -3; x <= 3; x += 0.01) m = Math.max(m, g(x)); return m; }, ct: 1e-3 }; },
       ],
     },
-    escena: { cam: { az: 0.34, pol: 1.3, dist: 10, y: 2.35, ancho: 7.9 },
+    escena: { cam: { az: 0.34, pol: 1.3, dist: 9.6, x: 0.46, y: 2.32, ancho: 7.4 },
       crear(T, g) { const o = { P: [2, 1, 0].map((k) => { const q = T.pizarra({ w: 7, h: 1.18 }); q.g.position.y = k * 1.78; g.add(q.g); return q; }) }; o.l = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 10), T.mat(T.C.tan, { emis: 0.35 })); g.add(o.l); T.apoyo(-0.36); return o; },
       actualizar(o, r, p) {
         const T = CALC.tres, C = [T.C.f, T.C.g, '#C9A7FF'], w = r.w; o.P.forEach((q, i) => {

@@ -2,6 +2,8 @@
    Idea: un tablero violeta de noche que ocupa el riel y la escena; la curva es una pista amarilla, la tangente es rosada y la secante es celeste. Los controles van en una ficha clara.
    El rosado marca siempre «dónde estás»: el punto de la gráfica, la pestaña abierta y el último módulo. En la portada, el mapa del curso se lee como una gráfica y cada casilla se llena con el avance. */
 @font-face { font-family: Archivo; src: url(../lib/fuentes/archivo.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+/* Las primas de la derivada, con más aire a la izquierda: en Archivo, la de f′ se pega a la f y se lee f. */
+@font-face { font-family: Primas; src: url(../lib/fuentes/primas.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2032-2034; }
 @font-face { font-family: 'Source Serif 4'; src: url(../lib/fuentes/source-serif-4.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: 'Source Serif 4'; src: url(../lib/fuentes/source-serif-4-italic.woff2) format('woff2'); font-weight: 200 900; font-style: italic; font-display: swap; }
 :root {
@@ -12,7 +14,7 @@
   --c1: #1877b0; --c2: #d4266f; --c3: #b87100; --c4: #6a4db8; --c5: #2c8c57;
   /* rellenos del mapa: violeta del tablero, amarillo de la curva, rosado de la tangente, celeste de la secante y verde */
   --s1: #cdbdf5; --s2: #ffdc8a; --s3: #ffbcd6; --agua: #a9dcf5; --comp: #b9e6cc;
-  --ui: Archivo, 'Segoe UI', system-ui, -apple-system, Roboto, 'Liberation Sans', sans-serif; --mate: 'Source Serif 4', Cambria, Georgia, 'Liberation Serif', serif;
+  --ui: Primas, Archivo, 'Segoe UI', system-ui, -apple-system, Roboto, 'Liberation Sans', sans-serif; --mate: 'Source Serif 4', Cambria, Georgia, 'Liberation Serif', serif;
 }
 @supports (color: light-dark(#000, #fff)) {
 :root {
@@ -105,7 +107,7 @@ dl { margin-top: 10px; } dl div { display: grid; grid-template-columns: minmax(m
 
 /* Debajo de la escena: gráficas, modelo y error común */
 .abajo { padding: 8px 16px 32px; display: grid; gap: 34px; }
-figcaption { font-weight: 700; font-size: 1.12rem; line-height: 1.25; margin-bottom: 8px; text-wrap: balance; } #graficas { display: grid; gap: 30px; }
+figcaption { font-weight: 700; font-size: 1.12rem; line-height: 1.25; margin-bottom: 8px; text-wrap: balance; } #zona-graficas { display: grid; gap: 30px; }
 .gr { position: relative; } .gr svg { display: block; overflow: visible; }
 .gr-malla { stroke: var(--linea); } .gr-eje { stroke: var(--tinta2); } .gr-marca, .gr-cat, .gr-titulo-eje, .gr-etq, .gr-actual { font: 13px var(--ui); fill: var(--tinta2); font-variant-numeric: tabular-nums; } .gr-cat { fill: var(--tinta); } .gr-actual { fill: var(--tinta); font-weight: 700; font-size: 14px; paint-order: stroke; stroke: var(--fondo); stroke-width: 4px; } .gr-etq { paint-order: stroke; stroke: var(--fondo); stroke-width: 3px; }
 .gr-linea { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; } .gr-linea.guion { stroke-dasharray: 2 6; } .gr-area { opacity: .12; } .gr-ref { stroke: var(--tinta2); stroke-width: 1.5; stroke-dasharray: 6 4; } .gr-guia { stroke: var(--tinta2); } .gr-punto { fill: var(--rosa); stroke: var(--fondo); stroke-width: 2.5; } .gr-barra { outline-offset: 2px; } .gr-cifra { font: 13px var(--ui); fill: var(--tinta); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--fondo); stroke-width: 4px; }
@@ -136,7 +138,7 @@ details { margin-top: 8px; } summary { color: var(--tinta2); font-size: .93rem; 
 .pasos-r { margin-top: 14px; display: grid; gap: 14px; counter-reset: paso; max-width: 72ch; } .pasos-r li { counter-increment: paso; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 10px; } .pasos-r li::before { content: counter(paso); grid-row: 1 / span 3; width: 28px; height: 28px; border-radius: 50%; background: var(--velo); color: var(--tinta); font-weight: 700; font-size: .9rem; display: grid; place-items: center; } .pasos-r h3 { font-size: 1rem; line-height: 1.75; } #resuelto .pasos-r p { grid-column: 2; margin-top: 0; } .pasos-r .gen { grid-column: 2; }
 .respuesta { font-weight: 700; } #resuelto .acc, .acc { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 /* Preguntas de teoría */
-.qz { display: grid; gap: 26px; margin-top: 14px; } .qz > li { display: grid; gap: 10px; } .qz .enun { font-weight: 600; line-height: 1.4; max-width: 68ch; text-wrap: pretty; } .qz .ops { display: grid; gap: 7px; max-width: 72ch; }
+.qz { display: grid; gap: 26px; margin-top: 14px; } .qz > li { display: grid; gap: 10px; align-content: start; } .qz .enun { font-weight: 600; line-height: 1.4; max-width: 68ch; text-wrap: pretty; } .qz .ops { display: grid; gap: 7px; max-width: 72ch; align-content: start; }
 .qz .ops button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 9px; align-items: start; text-align: left; min-height: 44px; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 6px; background: var(--fondo); line-height: 1.35; } .qz .ops button:hover:not(:disabled) { border-color: var(--tinta2); background: var(--velo); }
 .qz .ops button::before { content: ''; width: 16px; height: 16px; margin-top: 2px; border: 2px solid var(--tinta2); border-radius: 50%; } .qz .ops button:disabled { cursor: default; color: var(--tinta); } .qz .ops .si { border-color: var(--ok); background: var(--velook); } .qz .ops .si::before { border-color: var(--ok); background: radial-gradient(circle, var(--ok) 42%, transparent 46%); } .qz .ops .no { border-color: var(--mal); background: var(--velomal); } .qz .ops .no::before { border-color: var(--mal); background: radial-gradient(circle, var(--mal) 42%, transparent 46%); }
 .qz .exp { max-width: 70ch; line-height: 1.45; } .qz .exp b { color: var(--ok); } .qz .exp.mal b { color: var(--mal); } .cuenta { color: var(--tinta2); margin-top: 4px; }
@@ -157,7 +159,7 @@ footer { padding: 18px 16px 34px; color: var(--tinta2); font-size: .9rem; border
 #pagina, #examen { padding: 24px 16px 44px; display: grid; gap: 22px; align-content: start; } #pagina > p, #examen > p { max-width: 72ch; color: var(--tinta2); }
 #pagina.pag-inicio { padding: 0 0 40px; gap: 0; }
 /* Portada: el agua ondula a la derecha con su curva y su tangente; el mapa del curso va debajo, como una gráfica de columnas con su curva */
-.portada { position: relative; background: radial-gradient(90% 120% at 50% 20%, var(--luz) 0%, var(--media) 50%, var(--mesa) 100%); color: var(--mesat); } .portada #escena { height: 34svh; min-height: 220px; max-height: 340px; background: none; } .portada .botones3d { display: none; }
+.portada { position: relative; background: radial-gradient(90% 120% at 50% 20%, var(--luz) 0%, var(--media) 50%, var(--mesa) 100%); color: var(--mesat); } .portada #escena { height: 34svh; min-height: 220px; max-height: 340px; background: none; } .portada #escena canvas { -webkit-mask: linear-gradient(90deg, transparent, #000 16%, #000 92%, transparent), linear-gradient(0deg, transparent, #000 16%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 16%, #000 92%, transparent), linear-gradient(0deg, transparent, #000 16%); mask-composite: intersect; } .portada .botones3d { display: none; }
 .portada .texto { padding: 6px 16px 22px; display: grid; gap: 14px; } .portada h1 { font-size: clamp(1.9rem, 6.6vw, 3.1rem); line-height: 1.02; letter-spacing: -.025em; } .portada p { max-width: 52ch; color: var(--mesat2); text-wrap: pretty; } .portada .acc { margin: 4px 0 0; } .portada .btn { background: #fff; border-color: #fff; color: #2a1f4f; } .portada .btn.sec { background: transparent; color: var(--mesat); border-color: rgb(255 255 255 / .4); } .portada .btn.sec:hover { background: var(--mesa2); }
 .mapa { padding: 26px 16px 0; display: grid; gap: 26px; } .mapa h2 { font-size: 1.3rem; } .mapa .nota { color: var(--tinta2); max-width: 74ch; margin-top: 4px; }
 .unidades { display: grid; gap: 24px; } .unidades h3 { font-size: 1rem; line-height: 1.25; } .unidades h3 span { display: block; font-weight: 400; color: var(--tinta2); font-size: .88rem; }
@@ -176,7 +178,7 @@ footer { padding: 18px 16px 34px; color: var(--tinta2); font-size: .9rem; border
 .barra-f { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: end; max-width: 760px; }
 /* Calculadoras: una lista de herramientas y la elegida al lado */
 .calc { display: grid; gap: 26px; } .calc .menu-c { display: flex; flex-wrap: wrap; gap: 6px; } .calc .menu-c button { min-height: 40px; padding: 7px 12px; border: 1px solid var(--linea); border-radius: 6px; background: var(--fondo); text-align: left; line-height: 1.2; } .calc .menu-c button:hover { background: var(--velo); } .calc .menu-c [aria-pressed='true'] { background: var(--pri); border-color: var(--pri); color: var(--sobre); font-weight: 600; }
-.calc h2 { font-size: 1.4rem; } .calc .que { color: var(--tinta2); max-width: 70ch; margin-top: 4px; } .salida { margin-top: 20px; padding-top: 4px; } .salida .gen { margin-top: 14px; } .campo.ancho { grid-column: 1 / -1; }
+.calc h2 { font-size: 1.4rem; } .calc .que { color: var(--tinta2); max-width: 70ch; margin-top: 4px; } .salida { margin-top: 20px; padding-top: 4px; } .salida .gen { margin-top: 14px; } .salida #pasos-c { margin-top: 24px; } .salida .ec + .ec { margin-top: 16px; } .salida .ec .gen { margin-top: 0; } .campo.ancho { grid-column: 1 / -1; }
 .ejemplos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .ejemplos button { min-height: 34px; padding: 4px 10px; border: 1px solid var(--linea); border-radius: 5px; background: var(--fondo); font-size: .88rem; } .ejemplos button:hover { background: var(--velo); }
 /* Datos, formulario y glosario */
 .bloque { border-top: 1px solid var(--linea); padding-top: 18px; } .bloque h2 { font-size: 1.2rem; } .bloque > p { color: var(--tinta2); max-width: 76ch; margin-top: 4px; } .bloque .tabla { margin-top: 10px; } .bloque table { min-width: min(560px, 100%); } .fuente { font-size: .86rem; color: var(--tinta2); margin-top: 8px; max-width: 90ch; } .fuente p { margin: 2px 0; } .bloque + .bloque { margin-top: 26px; }
@@ -214,7 +216,7 @@ footer { padding: 18px 16px 34px; color: var(--tinta2); font-size: .9rem; border
   .lab { display: grid; grid-template-columns: 252px minmax(0, 1fr); } .movil { display: none; }
   .riel, .con-menu .riel { display: block; position: sticky; inset: auto; top: 0; height: 100vh; overflow-y: auto; padding: 22px 16px 30px 20px; scrollbar-width: none; } .con-menu { overflow: visible; }
   .riel > .marca { display: block; } .riel .curso { margin-top: 6px; } .riel li a { min-height: 34px; } .buscar input { height: 40px; }
-  .abajo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; } #graficas { grid-column: 1 / -1; }
+  .abajo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; } #zona-graficas { grid-column: 1 / -1; }
   .teoria { display: grid; grid-template-columns: minmax(0, 74ch) minmax(200px, 270px); justify-content: space-between; column-gap: 48px; max-width: 1080px; } .teoria > h2 { grid-column: 1; } .teoria .cuerpo { grid-column: 1; grid-row: 2; } .teoria .indice { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: 24px; margin: 0; padding-left: 18px; border-left: 1px solid var(--linea); }
   #v-practicar { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 44px 52px; align-items: start; } .hoja#v-practicar > section + section { margin-top: 0; } #quiz, #preguntas { grid-column: 1 / -1; } .qz { grid-template-columns: 1fr 1fr; gap: 34px 52px; }
   .guia { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 30px 52px; align-items: start; } .guia > .todo { grid-column: 1 / -1; } .guia .lado { display: grid; gap: 26px; }

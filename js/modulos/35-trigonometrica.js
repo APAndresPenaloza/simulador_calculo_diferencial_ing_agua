@@ -40,7 +40,7 @@
         (z) => { const h1 = z.ent(20, 60), al = z.de([25, 30, 35, 40]), be = al + z.de([15, 20, 25]), ta = Math.tan((al * PI) / 180), tb = Math.tan((be * PI) / 180), r = (h1 * ta * tb) / (tb - ta); return { q: `Desde un punto del suelo se ve el borde de un tanque elevado con un ángulo de ${al}°. Al acercarse ${h1} m, el ángulo es ${be}°. ¿Qué altura en metros tiene el borde?`, r, un: 'm', e: `h/tan ${al}° − h/tan ${be}° = ${h1}. Se despeja h = ${N(r)} m.`, ck: () => A.raices((h) => h / ta - h / tb - h1, 0.5, 900)[0] }; },
       ],
     },
-    escena: { cam: { az: 0.24, pol: 1.32, dist: 9.8, y: 2, ancho: 9 },
+    escena: { cam: { az: 0.24, pol: 1.32, dist: 9.9, x: 0.52, y: 1.95, ancho: 8.6 },
       crear(T, g) {
         const o = { p: T.pizarra({ w: 5.3, h: 4 }), c: new THREE.Group() }; o.p.g.position.x = 1.55; g.add(o.p.g, o.c); o.c.position.set(-3.05, 2, -0.1); o.R = 1.42;
         const d = T.cilindro(o.R + 0.2, o.R + 0.2, 0.14, '#43347F', { acabado: 'mate', rug: 0.6 }); d.rotation.x = Math.PI / 2; d.position.z = -0.42; const a = T.aro(o.R, 0.035, T.C.eje); o.c.add(d, a, T.barra([-o.R - 0.15, 0, -0.32], [o.R + 0.15, 0, -0.32], 0.012, T.C.gris), T.barra([0, -o.R - 0.15, -0.32], [0, o.R + 0.15, -0.32], 0.012, T.C.gris), T.esfera(0.08, '#FFFFFF')); for (let k = 0; k < 12; k++) { const q = T.esfera(0.035, T.C.gris); q.position.set(o.R * Math.cos((k * PI) / 6), o.R * Math.sin((k * PI) / 6), 0); o.c.add(q); }

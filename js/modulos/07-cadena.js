@@ -23,7 +23,7 @@
       if (t === 5) return { q: `Si f(x) = ${b}·e<sup>${a}x</sup>, ¿cuánto vale f′(0)?`, r: a * b, tol: 0, abs: 0.01, e: `f′(x) = ${b}·${a}·e<sup>${a}x</sup>. En 0: ${a * b}·1 = ${a * b}.` };
       return { q: `Si y = u³ y en cierto punto u = ${b} y du/dx = ${a}, ¿cuánto vale dy/dx?`, r: 3 * b * b * a, tol: 0, abs: 0.01, e: `dy/dx = 3u²·du/dx = 3·${b * b}·${a} = ${3 * b * b * a}.` };
     },
-    escena: { cam: { az: 0.3, pol: 1.3, dist: 9.4, y: 1.7, ancho: 7.6 },
+    escena: { cam: { az: 0.3, pol: 1.3, dist: 8.2, x: 0.5, y: 1.42, ancho: 6.9 },
       crear(T, g) {
         const o = { r: [] }; const s = T.sombra(4); s.position.y = -0.05; g.add(s);
         [['x', T.C.gris, 0.85, -2.55], ['u', T.C.g, 1.05, 0], ['y', T.C.f, 0.95, 2.6]].forEach(([n, c, R, x], i) => {

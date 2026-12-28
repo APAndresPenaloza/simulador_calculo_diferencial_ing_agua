@@ -7,7 +7,7 @@
   /** tex('\\frac{a}{b}', true): fórmula lista para mostrar; true la pone en su propio renglón. */
   CALC.tex = (s, bloque) => {
     const k = (bloque ? 'b' : 'i') + s; if (memo.has(k)) return memo.get(k); let h;
-    if (G.MathLive && G.MathLive.convertLatexToMarkup) { let m = ''; try { m = G.MathLive.convertLatexToMathMl(s); } catch (e) { m = ''; } h = `<span class="tx${bloque ? ' tx-b' : ''}"><span aria-hidden="true">${G.MathLive.convertLatexToMarkup(s, { defaultMode: bloque ? 'math' : 'inline-math' })}</span>${m ? `<span class="oculto"><math>${m}</math></span>` : ''}</span>`; } else h = `<code>${F.esc(s)}</code>`;
+    if (G.MathLive && G.MathLive.convertLatexToMarkup) { let m = ''; try { m = G.MathLive.convertLatexToMathMl(s); } catch (e) { m = ''; } h = `<span class="tx${bloque ? ' tx-b' : /\\[dt]?frac/.test(s) ? ' tx-f' : ''}"><span aria-hidden="true">${G.MathLive.convertLatexToMarkup(s, { defaultMode: bloque ? 'math' : 'inline-math' })}</span>${m ? `<span class="oculto"><math>${m}</math></span>` : ''}</span>`; } else h = `<code>${F.esc(s)}</code>`;
     memo.set(k, h); return h;
   };
   /** Parte una fórmula larga donde hay \qquad o antes de una flecha, fuera de llaves y de \left…\right, para que pueda pasar al renglón siguiente en una pantalla angosta. */

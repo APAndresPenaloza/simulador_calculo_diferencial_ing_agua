@@ -38,7 +38,7 @@
         (z) => { const pH = z.paso(5, 8, 0.1), n = z.ent(2, 9), r = pH - Math.log10(n); return { q: `El pH es −log₁₀[H⁺]. Un agua tiene pH ${N(pH)} y la concentración de H⁺ se multiplica por ${n}. ¿Cuál es el nuevo pH?`, r, tol: 0.003, e: `pH = ${N(pH)} − log₁₀ ${n} = ${N(r)}.`, ck: () => -Math.log10(n * 10 ** -pH) }; },
       ],
     },
-    escena: { cam: { az: 0.3, pol: 1.22, dist: 9.6, y: 1.35, ancho: 8.4 },
+    escena: { cam: { az: 0.3, pol: 1.22, dist: 9.3, x: 0.36, y: 1.08, ancho: 8 },
       crear(T, g) {
         const o = { n: 7, V: [] }; const b = T.placa(8.2, 0.16, 1.9, '#4B3C8C', { acabado: 'mate', rug: 0.7, radio: 0.25 }); b.position.y = -0.09; g.add(b); T.apoyo(-0.19); const h = 3;
         for (let j = 0; j < o.n; j++) { const x = -3.45 + j * 1.15, q = T.cilindro(0.42, 0.42, h, '#DDF3F7', { op: 0.17, rug: 0.05, lado: 2, acabado: 'vidrio', abierto: true }); q.position.set(x, h / 2, 0); q.renderOrder = 4; const a1 = T.aro(0.42, 0.018, '#EAF8FA', { op: 0.75, rug: 0.08, acabado: 'liquido' }); a1.rotation.x = Math.PI / 2; a1.position.set(x, h, 0); const m = T.mat('#7C5CFF', { op: 0.75, rug: 0.1, propio: true, acabado: 'liquido' }), l = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1, 40), m); l.renderOrder = 2; const e = T.etiqueta('', { alto: 0.3, fondo: true }), t = T.etiqueta('', { alto: 0.26, color: '#D9D0F7' }); t.position.set(x, -0.02, 1.12); g.add(q, a1, l, e, t); o.V.push({ x, m, l, e, t }); }

@@ -10,9 +10,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232A1F4F'/%3E%3Cpath d='M4 25C12 25 13 8 28 7' fill='none' stroke='%23FFC94D' stroke-width='3'/%3E%3Cpath d='M7 27L25 5' stroke='%23FF6FA6' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="lib/icono-192.png">
-<link rel="stylesheet" href="css/estilos.css?v=d94a96fc">
-<link rel="stylesheet" href="lib/mathlive/mathlive-static.css?v=d94a96fc">
-<link rel="stylesheet" href="css/cuaderno.css?v=d94a96fc">
+<link rel="stylesheet" href="css/estilos.css?v=4b2534a2">
+<link rel="stylesheet" href="lib/mathlive/mathlive-static.css?v=4b2534a2">
+<link rel="stylesheet" href="css/cuaderno.css?v=4b2534a2">
 </head>
 <body>
 <a class="saltar" href="#ficha" id="saltar">Ir al contenido</a>
@@ -67,7 +67,7 @@
             <div class="acciones" id="acciones"></div>
           </section>
           <div class="abajo">
-            <section id="graficas"></section>
+            <section id="zona-graficas"></section>
             <section id="modelo"></section>
             <section class="ojo" id="ojo"></section>
           </div>
@@ -90,104 +90,104 @@
       <nav class="sigue" id="sigue" aria-label="Módulos vecinos"></nav>
     </article>
     <article id="pagina" hidden></article>
-    <article id="cuaderno" hidden></article>
+    <article id="hoja-cuaderno" hidden></article>
     <article id="examen" hidden></article>
     <footer id="pie"></footer>
   </main>
 </div>
 <div id="informe" aria-hidden="true"></div>
 <p class="aviso" id="aviso" role="status" hidden></p>
-<script src="lib/three.min.js?v=d94a96fc"></script>
-<script src="lib/mathlive/mathlive.min.js?v=d94a96fc"></script>
-<script src="js/proyecto.js?v=d94a96fc"></script>
-<script src="js/formato.js?v=d94a96fc"></script>
-<script src="js/calculo.js?v=d94a96fc"></script>
-<script src="js/analisis.js?v=d94a96fc"></script>
-<script src="js/conicas.js?v=d94a96fc"></script>
-<script src="js/tex.js?v=d94a96fc"></script>
-<script src="js/revisor.js?v=d94a96fc"></script>
-<script src="js/planteo.js?v=d94a96fc"></script>
-<script src="js/problemas.js?v=d94a96fc"></script>
-<script src="js/verificacion.js?v=d94a96fc"></script>
-<script src="js/biblio.js?v=d94a96fc"></script>
-<script src="js/graficas.js?v=d94a96fc"></script>
-<script src="js/escena3d.js?v=d94a96fc"></script>
-<script src="js/pizarra.js?v=d94a96fc"></script>
-<script src="js/avanzados.js?v=d94a96fc"></script>
-<script src="js/intermedios.js?v=d94a96fc"></script>
-<script src="js/glosario.js?v=d94a96fc"></script>
-<script src="js/recorridos.js?v=d94a96fc"></script>
-<script src="js/estudio.js?v=d94a96fc"></script>
-<script src="js/simulacro.js?v=d94a96fc"></script>
-<script src="js/cuaderno.js?v=d94a96fc"></script>
-<script src="js/paginas.js?v=d94a96fc"></script>
-<script src="js/app.js?v=d94a96fc"></script>
+<script src="lib/three.min.js?v=4b2534a2"></script>
+<script src="lib/mathlive/mathlive.min.js?v=4b2534a2"></script>
+<script src="js/proyecto.js?v=4b2534a2"></script>
+<script src="js/formato.js?v=4b2534a2"></script>
+<script src="js/calculo.js?v=4b2534a2"></script>
+<script src="js/analisis.js?v=4b2534a2"></script>
+<script src="js/conicas.js?v=4b2534a2"></script>
+<script src="js/tex.js?v=4b2534a2"></script>
+<script src="js/revisor.js?v=4b2534a2"></script>
+<script src="js/planteo.js?v=4b2534a2"></script>
+<script src="js/problemas.js?v=4b2534a2"></script>
+<script src="js/verificacion.js?v=4b2534a2"></script>
+<script src="js/biblio.js?v=4b2534a2"></script>
+<script src="js/graficas.js?v=4b2534a2"></script>
+<script src="js/escena3d.js?v=4b2534a2"></script>
+<script src="js/pizarra.js?v=4b2534a2"></script>
+<script src="js/avanzados.js?v=4b2534a2"></script>
+<script src="js/intermedios.js?v=4b2534a2"></script>
+<script src="js/glosario.js?v=4b2534a2"></script>
+<script src="js/recorridos.js?v=4b2534a2"></script>
+<script src="js/estudio.js?v=4b2534a2"></script>
+<script src="js/simulacro.js?v=4b2534a2"></script>
+<script src="js/cuaderno.js?v=4b2534a2"></script>
+<script src="js/paginas.js?v=4b2534a2"></script>
+<script src="js/app.js?v=4b2534a2"></script>
 <!-- teoría y práctica -->
-<script src="js/teoria/agua.js?v=d94a96fc"></script>
-<script src="js/teoria/complementarios.js?v=d94a96fc"></script>
-<script src="js/teoria/derivada-b.js?v=d94a96fc"></script>
-<script src="js/teoria/s1-b.js?v=d94a96fc"></script>
-<script src="js/teoria/s1.js?v=d94a96fc"></script>
-<script src="js/teoria/s2.js?v=d94a96fc"></script>
-<script src="js/teoria/s3.js?v=d94a96fc"></script>
-<script src="js/estudio/agua-b.js?v=d94a96fc"></script>
-<script src="js/estudio/agua.js?v=d94a96fc"></script>
-<script src="js/estudio/comp.js?v=d94a96fc"></script>
-<script src="js/estudio/derivada-b.js?v=d94a96fc"></script>
-<script src="js/estudio/experimentos.js?v=d94a96fc"></script>
-<script src="js/estudio/s1-b.js?v=d94a96fc"></script>
-<script src="js/estudio/s1.js?v=d94a96fc"></script>
-<script src="js/estudio/s2.js?v=d94a96fc"></script>
-<script src="js/estudio/s3.js?v=d94a96fc"></script>
-<script src="js/estudio/simbolos.js?v=d94a96fc"></script>
+<script src="js/teoria/agua.js?v=4b2534a2"></script>
+<script src="js/teoria/complementarios.js?v=4b2534a2"></script>
+<script src="js/teoria/derivada-b.js?v=4b2534a2"></script>
+<script src="js/teoria/s1-b.js?v=4b2534a2"></script>
+<script src="js/teoria/s1.js?v=4b2534a2"></script>
+<script src="js/teoria/s2.js?v=4b2534a2"></script>
+<script src="js/teoria/s3.js?v=4b2534a2"></script>
+<script src="js/estudio/agua-b.js?v=4b2534a2"></script>
+<script src="js/estudio/agua.js?v=4b2534a2"></script>
+<script src="js/estudio/comp.js?v=4b2534a2"></script>
+<script src="js/estudio/derivada-b.js?v=4b2534a2"></script>
+<script src="js/estudio/experimentos.js?v=4b2534a2"></script>
+<script src="js/estudio/s1-b.js?v=4b2534a2"></script>
+<script src="js/estudio/s1.js?v=4b2534a2"></script>
+<script src="js/estudio/s2.js?v=4b2534a2"></script>
+<script src="js/estudio/s3.js?v=4b2534a2"></script>
+<script src="js/estudio/simbolos.js?v=4b2534a2"></script>
 <!-- módulos -->
-<script src="js/modulos/01-funciones.js?v=d94a96fc"></script>
-<script src="js/modulos/02-limites.js?v=d94a96fc"></script>
-<script src="js/modulos/03-asintotas.js?v=d94a96fc"></script>
-<script src="js/modulos/04-continuidad.js?v=d94a96fc"></script>
-<script src="js/modulos/05-derivada.js?v=d94a96fc"></script>
-<script src="js/modulos/06-reglas.js?v=d94a96fc"></script>
-<script src="js/modulos/07-cadena.js?v=d94a96fc"></script>
-<script src="js/modulos/08-implicita.js?v=d94a96fc"></script>
-<script src="js/modulos/09-razones.js?v=d94a96fc"></script>
-<script src="js/modulos/10-diferenciales.js?v=d94a96fc"></script>
-<script src="js/modulos/11-lhopital.js?v=d94a96fc"></script>
-<script src="js/modulos/12-extremos.js?v=d94a96fc"></script>
-<script src="js/modulos/13-optimizacion.js?v=d94a96fc"></script>
-<script src="js/modulos/14-newton.js?v=d94a96fc"></script>
-<script src="js/modulos/15-epsilon.js?v=d94a96fc"></script>
-<script src="js/modulos/16-limite-libre.js?v=d94a96fc"></script>
-<script src="js/modulos/17-teoremas.js?v=d94a96fc"></script>
-<script src="js/modulos/18-taylor.js?v=d94a96fc"></script>
-<script src="js/modulos/19-estudio.js?v=d94a96fc"></script>
-<script src="js/modulos/20-canal.js?v=d94a96fc"></script>
-<script src="js/modulos/21-tuberia.js?v=d94a96fc"></script>
-<script src="js/modulos/22-oxigeno.js?v=d94a96fc"></script>
-<script src="js/modulos/23-corte-cono.js?v=d94a96fc"></script>
-<script src="js/modulos/24-elementos-conicas.js?v=d94a96fc"></script>
-<script src="js/modulos/25-ecuacion-general.js?v=d94a96fc"></script>
-<script src="js/modulos/26-desigualdades.js?v=d94a96fc"></script>
-<script src="js/modulos/27-modelos.js?v=d94a96fc"></script>
-<script src="js/modulos/28-compuesta.js?v=d94a96fc"></script>
-<script src="js/modulos/29-orden-superior.js?v=d94a96fc"></script>
-<script src="js/modulos/30-reales.js?v=d94a96fc"></script>
-<script src="js/modulos/31-inecuaciones.js?v=d94a96fc"></script>
-<script src="js/modulos/32-dominio.js?v=d94a96fc"></script>
-<script src="js/modulos/33-cuadratica.js?v=d94a96fc"></script>
-<script src="js/modulos/34-exponencial.js?v=d94a96fc"></script>
-<script src="js/modulos/35-trigonometrica.js?v=d94a96fc"></script>
-<script src="js/modulos/36-tangente.js?v=d94a96fc"></script>
-<script src="js/modulos/37-funcion-y-derivadas.js?v=d94a96fc"></script>
-<script src="js/modulos/38-logaritmica.js?v=d94a96fc"></script>
-<script src="js/modulos/39-mezcla.js?v=d94a96fc"></script>
-<script src="js/modulos/40-vaciado.js?v=d94a96fc"></script>
-<script src="js/modulos/41-hidrograma.js?v=d94a96fc"></script>
-<script src="js/modulos/42-logistica.js?v=d94a96fc"></script>
-<script src="js/modulos/43-diametro.js?v=d94a96fc"></script>
-<script src="js/modulos/44-vertedero.js?v=d94a96fc"></script>
-<script src="js/modulos/45-infiltracion.js?v=d94a96fc"></script>
-<script src="js/modulos/46-energia.js?v=d94a96fc"></script>
-<script src="js/modulos/47-regulacion.js?v=d94a96fc"></script>
+<script src="js/modulos/01-funciones.js?v=4b2534a2"></script>
+<script src="js/modulos/02-limites.js?v=4b2534a2"></script>
+<script src="js/modulos/03-asintotas.js?v=4b2534a2"></script>
+<script src="js/modulos/04-continuidad.js?v=4b2534a2"></script>
+<script src="js/modulos/05-derivada.js?v=4b2534a2"></script>
+<script src="js/modulos/06-reglas.js?v=4b2534a2"></script>
+<script src="js/modulos/07-cadena.js?v=4b2534a2"></script>
+<script src="js/modulos/08-implicita.js?v=4b2534a2"></script>
+<script src="js/modulos/09-razones.js?v=4b2534a2"></script>
+<script src="js/modulos/10-diferenciales.js?v=4b2534a2"></script>
+<script src="js/modulos/11-lhopital.js?v=4b2534a2"></script>
+<script src="js/modulos/12-extremos.js?v=4b2534a2"></script>
+<script src="js/modulos/13-optimizacion.js?v=4b2534a2"></script>
+<script src="js/modulos/14-newton.js?v=4b2534a2"></script>
+<script src="js/modulos/15-epsilon.js?v=4b2534a2"></script>
+<script src="js/modulos/16-limite-libre.js?v=4b2534a2"></script>
+<script src="js/modulos/17-teoremas.js?v=4b2534a2"></script>
+<script src="js/modulos/18-taylor.js?v=4b2534a2"></script>
+<script src="js/modulos/19-estudio.js?v=4b2534a2"></script>
+<script src="js/modulos/20-canal.js?v=4b2534a2"></script>
+<script src="js/modulos/21-tuberia.js?v=4b2534a2"></script>
+<script src="js/modulos/22-oxigeno.js?v=4b2534a2"></script>
+<script src="js/modulos/23-corte-cono.js?v=4b2534a2"></script>
+<script src="js/modulos/24-elementos-conicas.js?v=4b2534a2"></script>
+<script src="js/modulos/25-ecuacion-general.js?v=4b2534a2"></script>
+<script src="js/modulos/26-desigualdades.js?v=4b2534a2"></script>
+<script src="js/modulos/27-modelos.js?v=4b2534a2"></script>
+<script src="js/modulos/28-compuesta.js?v=4b2534a2"></script>
+<script src="js/modulos/29-orden-superior.js?v=4b2534a2"></script>
+<script src="js/modulos/30-reales.js?v=4b2534a2"></script>
+<script src="js/modulos/31-inecuaciones.js?v=4b2534a2"></script>
+<script src="js/modulos/32-dominio.js?v=4b2534a2"></script>
+<script src="js/modulos/33-cuadratica.js?v=4b2534a2"></script>
+<script src="js/modulos/34-exponencial.js?v=4b2534a2"></script>
+<script src="js/modulos/35-trigonometrica.js?v=4b2534a2"></script>
+<script src="js/modulos/36-tangente.js?v=4b2534a2"></script>
+<script src="js/modulos/37-funcion-y-derivadas.js?v=4b2534a2"></script>
+<script src="js/modulos/38-logaritmica.js?v=4b2534a2"></script>
+<script src="js/modulos/39-mezcla.js?v=4b2534a2"></script>
+<script src="js/modulos/40-vaciado.js?v=4b2534a2"></script>
+<script src="js/modulos/41-hidrograma.js?v=4b2534a2"></script>
+<script src="js/modulos/42-logistica.js?v=4b2534a2"></script>
+<script src="js/modulos/43-diametro.js?v=4b2534a2"></script>
+<script src="js/modulos/44-vertedero.js?v=4b2534a2"></script>
+<script src="js/modulos/45-infiltracion.js?v=4b2534a2"></script>
+<script src="js/modulos/46-energia.js?v=4b2534a2"></script>
+<script src="js/modulos/47-regulacion.js?v=4b2534a2"></script>
 <!-- fin módulos -->
 <script>CALC.abrir();</script>
 </body>

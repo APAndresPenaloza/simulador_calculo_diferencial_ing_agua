@@ -29,7 +29,7 @@
       if (t === 5) return { q: `En la hipérbola x² − y² = ${c * c - a * a}, ¿cuánto vale dy/dx en el punto (${c}; ${a})?`, r: c / a, e: `2x − 2y·y′ = 0, entonces y′ = x/y = ${c}/${a} = ${N(c / a)}.` };
       return { q: `Si y³ + ${k}y = x² ${n ** 3 + k * n - 4 < 0 ? '−' : '+'} ${Math.abs(n ** 3 + k * n - 4)}, ¿cuánto vale dy/dx en el punto (2; ${n})?`, r: 4 / (3 * n * n + k), e: `3y²·y′ + ${k}·y′ = 2x, entonces y′ = 2x ÷ (3y² + ${k}) = 4 ÷ ${3 * n * n + k} = ${N(4 / (3 * n * n + k))}.` };
     },
-    escena: { cam: { ...CALC.tres.CAM, az: 0.28 },
+    escena: { cam: { ...CALC.tres.CAM, az: 0.28, dist: 9, x: 0.5, ancho: 7 },
       crear(T, g) { const o = T.pizarra({ w: 6.4, h: 4.2 }); g.add(o.g); return o; },
       actualizar(o, r, p) { const T = CALC.tres, pt = curva(r.k, p), xs = X(pt), ys = Y(pt), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, h = Math.max((Math.max(...ys) - Math.min(...ys)) / 2, ((Math.max(...xs) - Math.min(...xs)) / 2) * (4.2 / 6.4)) * 1.25; o.empieza([cx - (h * 6.4) / 4.2, cx + (h * 6.4) / 4.2, cy - h, cy + h]); o.curva('c', pt, T.C.f); o.recta('t', r.x, r.y, r.ver ? Infinity : r.m, T.C.tan, { L: 3.4 }); o.punto('p', r.x, r.y, T.C.tan); o.texto('l', r.x, r.y, r.ver ? 'vertical' : `y′ = ${N(r.m, 3)}`, { dx: 0.7, dy: 0.42 }); o.b = o.punto('b', r.x, r.y, '#FFFFFF', 0.1); o.k = r.k; o.q = p; o.termina(); },
       animar(o, t) { const [x, y] = o.k.p((t * 40) % 360, o.q); o.b.position.set(o.X(x), o.Y(y), 0.36); } },

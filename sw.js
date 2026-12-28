@@ -7,7 +7,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CAJA), r = await fetch('./index.html', { cache: 'no-cache' }), t = await r.clone().text();
     await c.put('./index.html', r.clone()); await c.put('./', r);
-    const l = [...t.matchAll(/(?:src|href)="((?:js|css|lib)\/[^"]+|app\.webmanifest)"/g)].map((m) => m[1]).concat(['archivo', 'source-serif-4', 'source-serif-4-italic'].map((x) => `lib/fuentes/${x}.woff2`), ['AMS-Regular', 'Main-Bold', 'Main-Italic', 'Main-Regular', 'Math-BoldItalic', 'Math-Italic', 'Size1-Regular', 'Size2-Regular', 'Size3-Regular', 'Size4-Regular'].map((x) => `lib/mathlive/fonts/KaTeX_${x}.woff2`));
+    const l = [...t.matchAll(/(?:src|href)="((?:js|css|lib)\/[^"]+|app\.webmanifest)"/g)].map((m) => m[1]).concat(['archivo', 'primas', 'source-serif-4', 'source-serif-4-italic'].map((x) => `lib/fuentes/${x}.woff2`), ['AMS-Regular', 'Main-Bold', 'Main-Italic', 'Main-Regular', 'Math-BoldItalic', 'Math-Italic', 'Size1-Regular', 'Size2-Regular', 'Size3-Regular', 'Size4-Regular'].map((x) => `lib/mathlive/fonts/KaTeX_${x}.woff2`));
     await Promise.all(l.map((u) => c.add(u).catch(() => {})));
   })());
 });

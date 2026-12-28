@@ -77,7 +77,7 @@
         (z) => { const n = z.ent(3, 8), c = z.ent(1, 5); return { q: `Sea f(x) = x ÷ (x + 1). ¿Cuánto vale la composición de f consigo misma ${n} veces, f(f(…f(x)…)), en x = ${c}?`, r: c / (n * c + 1), e: `Por inducción, al aplicar f n veces resulta x ÷ (nx + 1). Con n = ${n} y x = ${c}: ${c}/${n * c + 1} = ${N(c / (n * c + 1))}.`, ck: () => { let x = c; for (let k = 0; k < n; k++) x /= x + 1; return x; } }; },
       ],
     },
-    escena: { cam: { az: 0.3, pol: 1.32, dist: 9.8, y: 2.05, ancho: 8.7 },
+    escena: { cam: { az: 0.3, pol: 1.32, dist: 9.2, x: 0.48, y: 2.1, ancho: 7.35 },
       crear(T, g) {
         const o = { p: T.pizarra(), m: new THREE.Group(), L: [], E: [], n: 13 }; g.add(o.p.g, o.m); const s = T.sombra(4); s.position.y = -0.1; o.m.add(s); const seg = (c, r) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 10), T.mat(c, { emis: 0.3 })); q.userData.r = r; o.m.add(q); return q; };
         for (let k = 0; k < o.n; k++) o.L.push([seg('#6F62A8', 0.014), seg('#6F62A8', 0.014)]); o.R = [seg(T.C.tan, 0.045), seg(T.C.tan, 0.045)]; o.B = [T.C.gris, T.C.g, T.C.f].map((c) => { const q = T.esfera(0.16, c, { emis: 0.35 }); o.m.add(q); return q; }); o.b = T.esfera(0.11, '#FFFFFF', { emis: 0.5 }); o.m.add(o.b);

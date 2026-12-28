@@ -33,13 +33,13 @@
         (z) => { const n = z.de([4, 9, 16]), tp = z.de([6, 12, 24]), t1 = tp * (1 - 1 / Math.sqrt(n)); return { q: `El caudal de un río es máximo a las ${tp} h y su ascenso es más rápido a las ${N(t1)} h. Si sigue la forma Q = Q<sub>p</sub>(t/t<sub>p</sub>)<sup>n</sup>e<sup>n(1 − t/t<sub>p</sub>)</sup>, ¿cuánto vale n?`, r: n, tol: 0.02, e: `1 − 1/√n = ${N(t1)}/${tp}, entonces √n = ${N(Math.sqrt(n))} y n = ${n}.`, ck: () => A.raices((x) => tp * (1 - 1 / Math.sqrt(x)) - t1, 1.01, 40)[0] }; },
       ],
     },
-    escena: { cam: { ...CALC.tres.CAM },
-      crear(T, G) { const o = T.pizarra({ w: 7.2, h: 4 }); G.add(o.g); o.go = Array.from({ length: 46 }, (_, k) => { const m = T.barra([0, 0, 0], [0.02, 0.2, 0], 0.014, '#BFE9FA', { emis: 0.4 }); m.userData = { x: T.azar(k), u: T.azar(k, 1), z: T.azar(k, 2), sinSombra: true }; G.add(m); return m; }); return o; },
+    escena: { cam: { ...CALC.tres.CAM, dist: 9, x: 0.47, y: 1.88, ancho: 7.6 },
+      crear(T, G) { const o = T.pizarra({ w: 7.2, h: 4 }); G.add(o.g); o.go = T.lluvia(46); G.add(o.go); return o; },
       actualizar(o, r, p) {
         const T = CALC.tres, b = Math.max(p.tp * (1 + 3.6 / Math.sqrt(p.n)), Math.min(p.t * 1.1, p.tp * 9)), Qm = Math.max(r.Qm, p.Qd <= r.Qm * 1.5 ? p.Qd : 0) * 1.22, pt = Array.from({ length: 181 }, (_, k) => [(b * k) / 180, r.f((b * k) / 180)]); o.empieza([0, b, 0, Qm], ['t (h)', 'Q (m³/s)']);
         o.area('ag', pt, '#46B4EA', { op: 0.55, fondo: 0.62 }); o.curva('f', pt, T.C.g, { fondo: 0.66, gr: 0.03 }); if (p.Qd <= r.Qm * 1.5) { o.segm('qd', 0, p.Qd, b, p.Qd, T.C.mal, 0.026, 0.34); o.letra('lqd', o.w / 2 - 0.62, o.Y(p.Qd) + 0.2, 'desborde', { alto: 0.28, color: '#FFC7B5', z: 0.36 }); }
         if (r.t1 <= b) o.punto('i1', r.t1, r.Q1, T.C.ok, 0.1); if (r.t2 <= b) o.punto('i2', r.t2, r.Q2, T.C.ok, 0.1); o.punto('pk', p.tp, r.Qm, T.C.f, 0.12); if (p.t <= b) { o.recta('tg', p.t, r.Q, r.dQ, T.C.tan, { L: 2.8, r: 0.035 }); o.punto('p', p.t, r.Q, T.C.tan, 0.15); o.texto('e', p.t, r.Q, `Q′ = ${N(r.dQ, 3)}`, { alto: 0.4, dy: 0.62, dx: r.k > 0 ? -0.75 : 0.75 }); } o.termina(); o.tp = o.X(Math.min(b, p.tp)); },
-      animar(o, t) { const a = -o.w / 2 + 0.15, b = Math.max(a + 0.4, o.tp - 0.2); o.go.forEach((m) => { const u = (t * 0.9 + m.userData.u) % 1; m.position.set(a + (b - a) * m.userData.x + 0.02, o.h + 1.15 - 1.05 * u, 0.5 * m.userData.z - 0.25); m.material.opacity = 1; m.visible = u < 0.95; }); } },
+      animar(o, t) { const a = -o.w / 2 + 0.15, b = Math.max(a + 0.4, o.tp - 0.2); const T = CALC.tres; for (let k = 0; k < 46; k++) { const u = (t * 0.9 + T.azar(k, 1)) % 1; o.go.pon(k, a + (b - a) * T.azar(k) + 0.02, o.h + 1.15 - 1.05 * u, 0.5 * T.azar(k, 2) - 0.25, u < 0.95 ? 1 : 0, 0, 0, -0.1); } } },
     casos: [{ que: 'Primera inflexión con tp = 4 h y n = 3, en h', calc: () => 4 * (1 - 1 / Math.sqrt(3)), ref: 1.690599, tol: 1e-5, fuente: 'SymPy: raíces de la segunda derivada' }, { que: 'Mayor razón de ascenso (Qp = 80 m³/s, tp = 4 h, n = 3)', calc: () => 20 * g1(1 - 1 / Math.sqrt(3), 3), ref: 34.976144, tol: 1e-5, fuente: 'SymPy: Q′ en la primera inflexión' }],
   });
 })();

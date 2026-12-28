@@ -4,7 +4,8 @@
   'use strict';
   const CALC = (G.CALC = G.CALC || {}), T = (CALC.tres = {});
   let ren, esc, cam, cont, luz, mesa, act = null, visible = true, quieto = false, ult = 0, reloj = 0, pedido = 0, sucio = true, lentos = 0;
-  const orb = { az: 0.6, pol: 1.15, dist: 9, y: 0, min: 2.6, max: 34, tocado: false, va: 0, vp: 0, mano: false };
+  const letreros = [];
+  const orb = { az: 0.6, pol: 1.15, dist: 9, x: 0, y: 0, min: 2.6, max: 34, tocado: false, va: 0, vp: 0, mano: false };
   const suave = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const col = (c) => new THREE.Color(c).convertSRGBToLinear();
   const PI = Math.PI;
@@ -29,6 +30,8 @@
     new ResizeObserver(medir).observe(el); medir();
     new IntersectionObserver((e) => { visible = e[0].isIntersecting; pedir(); }, { threshold: 0.02 }).observe(el);
     document.addEventListener('visibilitychange', pedir);
+    // Los letreros se dibujan en un lienzo: cuando llegan las letras de la página, se dibujan otra vez.
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('600 64px Archivo'), document.fonts.load('600 64px Primas', '′')]).then(() => { letreros.forEach((s) => { const t = s.userData.t; s.userData.t = null; s.texto(t); }); sucio = true; pedir(); }).catch(() => {});
     return true;
   };
   // Reflejos de estudio: cuarto oscuro con un difusor en el techo y dos tiras verticales, que dibujan las líneas de brillo del vidrio.
@@ -65,7 +68,7 @@
     cv.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key]; if (k) { orb.az += k[0]; orb.pol = polar(orb.pol + k[1]); } else if (e.key === '+') T.acercar(0.9); else if (e.key === '-') T.acercar(1.1); else return; e.preventDefault(); orb.tocado = true; sucio = true; pedir(); });
   }
   T.acercar = (k) => { orb.dist = Math.max(orb.min, Math.min(orb.max, orb.dist * k)); sucio = true; pedir(); };
-  T.centrar = () => { if (act) Object.assign(orb, { az: 0.6, pol: 1.15, dist: 9, y: 0 }, act.cam, { tocado: false, va: 0, vp: 0 }); sucio = true; pedir(); };
+  T.centrar = () => { if (act) Object.assign(orb, { az: 0.6, pol: 1.15, dist: 9, x: 0, y: 0 }, act.cam, { tocado: false, va: 0, vp: 0 }); sucio = true; pedir(); };
 
   // ------------------------------------------------------------ Ciclo de dibujo
   function pedir() { if (ren && !quieto && !pedido && visible && !document.hidden) { ult = 0; pedido = requestAnimationFrame(paso); } }
@@ -87,12 +90,12 @@
     sucio = false; if (!act) return;
     // En pantallas angostas la cámara se aleja lo necesario para que quepa el ancho de la escena (cam.ancho).
     const c = act.cam, cabe = c.ancho ? (c.ancho * 1.06) / (2 * Math.tan((cam.fov * PI) / 360) * cam.aspect) / (c.dist || 9) : cam.aspect < 1 ? 1 / Math.max(0.55, cam.aspect) : 1, r = orb.dist * Math.max(1, cabe), s = Math.sin(orb.pol);
-    cam.position.set(r * s * Math.sin(orb.az), orb.y + r * Math.cos(orb.pol), r * s * Math.cos(orb.az)); cam.lookAt(0, orb.y, 0); esc.fog.near = r * 1.02; esc.fog.far = r * 2.5; ren.render(esc, cam);
+    cam.position.set(orb.x + r * s * Math.sin(orb.az), orb.y + r * Math.cos(orb.pol), r * s * Math.cos(orb.az)); cam.lookAt(orb.x, orb.y, 0); esc.fog.near = r * 1.02; esc.fog.far = r * 2.5; ren.render(esc, cam);
   }
   const guardadas = new Map();
   // Lo opaco da sombra; lo transparente no, porque un vidrio con sombra negra se ve falso.
   const sombrear = (g) => g.traverse((m) => { if (m.isMesh && m.castShadow === false && !m.userData.sinSombra && m.material && !m.material.transparent && m.material.isMeshStandardMaterial) { m.castShadow = true; m.receiveShadow = !m.isInstancedMesh; } });
-  /** Muestra la escena de un módulo; la crea la primera vez. def: { cam: { az, pol, dist, y, ancho, gira }, mesa, crear(T, g, r, p) → o, actualizar(o, r, p), animar(o, t, dt) }. */
+  /** Muestra la escena de un módulo; la crea la primera vez. def: { cam: { az, pol, dist, x, y, ancho, gira }, mesa, crear(T, g, r, p) → o, actualizar(o, r, p), animar(o, t, dt) }. */
   T.mostrar = (id, def, r, p) => {
     if (!ren) return;
     if (act) act.g.visible = false;
@@ -140,7 +143,16 @@
   const textura = (w, h, pinta) => { const c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
 
   // ------------------------------------------------------------ Piezas simples
-  T.esfera = (r, color, o) => { const m = malla(geo('esf', () => new THREE.SphereGeometry(1, 40, 28)), T.mat(color, o)); m.scale.setScalar(r); return m; };
+  /** n copias de una pieza en una sola llamada de dibujo: gotas, hierba, piedras, casas. pon(i, x, y, z, escala, giroX, giroY, giroZ) ubica una y tono(i, color) la pinta; con escala 0 no se ve. */
+  T.copias = (geom, mat, n) => {
+    const m = new THREE.InstancedMesh(geom, mat, n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(); m.frustumCulled = false;
+    m.pon = (i, x, y, z, k = 1, rx = 0, ry = 0, rz = 0) => { if (typeof k === 'number') s.setScalar(Math.max(k, 1e-5)); else s.set(k[0], k[1], k[2]); m.setMatrixAt(i, M.compose(p.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), s)); m.instanceMatrix.needsUpdate = true; return m; };
+    m.tono = (i, c) => { m.setColorAt(i, typeof c === 'string' ? col(c) : c); m.instanceColor.needsUpdate = true; return m; }; for (let i = 0; i < n; i++) m.pon(i, 0, 0, 0, 0); return m;
+  };
+  /** Partículas esféricas de radio r y rayas de lluvia, con T.copias. */
+  T.gotas = (n, r, color, o) => { const m = T.copias(geo('gota', () => new THREE.SphereGeometry(1, 14, 10)), T.mat(color, o), n), pon = m.pon; m.pon = (i, x, y, z, k = 1) => pon(i, x, y, z, r * k); return m; };
+  T.lluvia = (n) => { const m = T.copias(geo('raya', () => new THREE.CylinderGeometry(0.014, 0.014, 0.2, 6)), T.mat('#BFE9FA', { emis: 0.4 }), n); m.userData.sinSombra = true; return m; };
+  T.esfera = (r, color, o) => { const m = malla(r < 0.1 ? geo('esf-c', () => new THREE.SphereGeometry(1, 20, 14)) : geo('esf', () => new THREE.SphereGeometry(1, 40, 28)), T.mat(color, o)); m.scale.setScalar(r); return m; };
   T.cilindro = (r1, r2, h, color, o = {}) => malla(geo(`cil${r1},${r2},${h},${o.abierto}`, () => new THREE.CylinderGeometry(r1, r2, h, 56, 1, !!o.abierto)), T.mat(color, o));
   T.caja = (w, h, d, color, o) => malla(geo(`caj${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), T.mat(color, o));
   /** Caja con las aristas verticales redondeadas: equipos, bases y tapas. */
@@ -151,6 +163,8 @@
   /** Barra entre dos puntos [x,y,z]. */
   T.barra = (a, b, r, color, o) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), m = malla(geo('uni', () => new THREE.CylinderGeometry(1, 1, 1, 24)), T.mat(color, o)); m.scale.set(r, d.length(), r); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
   /** Tubo que pasa por varios puntos: mangueras, cables y tuberías. */
+  /** Vuelve a tender una barra que ya existe entre otros dos puntos. */
+  T.une = (m, a, b, r) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), L = Math.max(1e-4, d.length()); m.scale.set(r, L, r); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
   T.tubo = (pts, r, color, o = {}) => malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), !!o.cerrado, 'catmullrom', o.tension ?? 0.35), o.pasos || 72, r, 14, !!o.cerrado), T.mat(color, o));
   T.flecha = (a, b, color, r = 0.04) => { const g = new THREE.Group(), A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(), n = d.clone().normalize(), c = A.clone().addScaledVector(n, Math.max(0.01, L - r * 5)); g.add(T.barra(a, c.toArray(), r, color, { emis: 0.25 })); const k = malla(geo('cono', () => new THREE.ConeGeometry(1, 1, 24)), T.mat(color, { emis: 0.25 })); k.scale.set(r * 2.6, r * 5, r * 2.6); k.position.copy(c).addScaledVector(n, r * 2.5); k.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); g.add(k); return g; };
   /** Sombra de contacto: además de oscurecer el apoyo, avisa que la escena tiene piso. */
@@ -169,9 +183,9 @@
       x.fillStyle = color; x.textBaseline = 'middle'; let X = 22; pz.forEach((q) => { x.font = fuente(P * q[1]); x.fillText(q[0], X, c.height / 2 + 3 + P * q[2]); X += q[3]; });
       tx.dispose(); tx.needsUpdate = true; s.scale.set((alto * c.width) / c.height, alto, 1); return s;
     };
-    return s.texto(t);
+    letreros.push(s); return s.texto(t);
   };
-  const fuente = (px, peso = 600) => `${peso} ${px}px Archivo, "Segoe UI", system-ui, sans-serif`;
+  const fuente = (px, peso = 600) => `${peso} ${px}px Primas, Archivo, "Segoe UI", system-ui, sans-serif`;
   const trozos = (txt) => [...String(txt).matchAll(/([₀-₉]+)|([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)|([^₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g)].map((m) => (m[1] ? [[...m[1]].map((q) => '₀₁₂₃₄₅₆₇₈₉'.indexOf(q)).join(''), 0.66, 0.2] : m[2] ? [[...m[2]].map((q) => (q === '⁺' ? '+' : q === '⁻' ? '−' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(q))).join(''), 0.66, -0.34] : [m[3], 1, 0]));
 
   // ------------------------------------------------------------ Vidrio y agua

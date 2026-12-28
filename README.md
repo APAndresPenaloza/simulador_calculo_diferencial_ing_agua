@@ -139,4 +139,4 @@ Para correr todas las pruebas: `node --test pruebas/motor.test.js`.
 
 ## Autor
 
-Andrés Peñaloza
+Andrés Mauricio Peñaloza Fernández. 2026-2. Institución Universitaria de Santa Marta (USM)

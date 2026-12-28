@@ -64,7 +64,7 @@
         (z) => { const a = z.ent(1, 3), b = a + 2 * z.ent(1, 4); return { q: `Para s(t) = t³ − ${(3 * (a + b)) / 2}t² + ${3 * a * b}t, la rapidez aumenta en un intervalo acotado y después de t = ${b}. ¿Cuánto dura el intervalo acotado?`, r: (b - a) / 2, un: 's', tol: 0, abs: 0.02, e: `v se anula en ${a} y ${b}, y a en ${N((a + b) / 2)}. Las dos son negativas entre ${a} y ${N((a + b) / 2)}: dura ${N((b - a) / 2)} s.`, ck: () => { let o = 0; for (let t = 5e-5; t < b; t += 1e-4) if (3 * (t - a) * (t - b) * (6 * t - 3 * (a + b)) > 0) o += 1e-4; return o; }, ct: 1e-3 }; },
       ],
     },
-    escena: { cam: { az: 0.3, pol: 1.34, dist: 10, y: 2, ancho: 8.6 },
+    escena: { cam: { az: 0.3, pol: 1.34, dist: 9.9, x: 0.32, y: 2, ancho: 8.6 },
       crear(T, g) {
         const o = { p: T.pizarra({ w: 6 }) }; o.p.g.position.x = 0.95; g.add(o.p.g); const X = -3.75; o.X = X; g.add(T.barra([X, 0, 0.2], [X, 4.2, 0.2], 0.05, T.C.eje)); [0, 4.2].forEach((y) => { const c = T.caja(0.5, 0.05, 0.3, T.C.eje); c.position.set(X, y, 0.2); g.add(c); });
         o.b = T.cilindro(0.24, 0.24, 0.2, T.C.tan, { emis: 0.3 }); o.w = T.esfera(0.12, '#FFFFFF', { emis: 0.4 }); g.add(o.b, o.w); o.h = T.barra([0, 0, 0], [1, 0, 0], 0.014, T.C.tan, { emis: 0.4 }); g.add(o.h);
@@ -75,7 +75,7 @@
         const cort = [...new Set([0, ...r.giros, ...r.inf, r.T])].sort((u, w) => u - w), mas = (x) => { const k = cort.findIndex((c, j) => x >= c - 1e-9 && x <= (cort[j + 1] ?? r.T) + 1e-9), m = (cort[k] + (cort[k + 1] ?? r.T)) / 2; return r.f[1](m) * r.f[2](m) >= 0; };
         q.curva('m', pt.map(([x, v]) => [x, mas(x) ? v : null]), T.C.ok); q.curva('n', pt.map(([x, v]) => [x, mas(x) ? null : v]), T.C.mal); if (!r.sa && r.inf.length === 0 && r.f[2](r.T / 2) === 0) q.curva('n', pt, T.C.f);
         q.recta('t', r.t, r.s, r.v, T.C.tan, { L: 2, z: 0.4 }); q.punto('p', r.t, r.s, T.C.tan, 0.14, 0.42); r.giros.slice(0, 6).forEach((x, k) => q.punto('g' + k, x, r.f[0](x), '#FFFFFF', 0.08, 0.4)); q.termina();
-        const Y = q.Y(r.s), px = q.X(r.t) + 0.95; o.b.position.set(o.X, Y, 0.2); const L = Math.max(0.01, px - o.X); o.h.scale.set(0.014, L, 0.014); o.h.position.set(o.X + L / 2, Y, 0.3); o.h.rotation.set(0, 0, -Math.PI / 2); o.et.texto(`${N(r.s, 3)} ${r.q[1]}`); o.et.position.set(o.X + 0.05, Math.min(4.75, Y + 0.5), 0.5);
+        const Y = q.Y(r.s), px = q.X(r.t) + 0.95; o.b.position.set(o.X, Y, 0.2); const L = Math.max(0.01, px - o.X); o.h.scale.set(0.014, L, 0.014); o.h.position.set(o.X + L / 2, Y, 0.3); o.h.rotation.set(0, 0, -Math.PI / 2); o.et.texto(`${N(r.s, 3)} ${r.q[1]}`); o.et.position.set(o.X + 0.72, Y + 0.28, 0.5);
         const m = (g) => { let k = 0; for (let j = 0; j <= 120; j++) { const v = Math.abs(g((r.T * j) / 120)); if (fin(v)) k = Math.max(k, v); } return k || 1; }; [r.v / m(r.f[1]), r.a / m(r.f[2])].forEach((v, k) => { const f = o.F[k], l = Math.sign(v) * 1.3 * Math.sqrt(Math.abs(v)), si = Math.abs(l) > 0.03; f.k.visible = si; if (!si) return; const c = Math.sign(l), n = Math.max(0.01, Math.abs(l) - 0.2); f.k.position.y = Y; f.e.scale.y = n; f.e.position.y = (c * n) / 2; f.q.position.y = c * (n + 0.13); f.q.rotation.x = c > 0 ? 0 : Math.PI; }); o.r = r; o.Yq = q.Y;
       },
       animar(o, t) { const r = o.r, u = (t / 7) % 1, x = u * r.T, y = r.f[0](x); o.w.visible = fin(y); if (fin(y)) o.w.position.set(o.X, o.Yq(y), 0.42); } },
