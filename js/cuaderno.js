@@ -40,6 +40,8 @@
   const txt = (s) => s.replace(/e\^y/g, 'e^{y}').replace(/sen\(y\)/g, '\\operatorname{sen}(y)').replace(/([a-z\d^]+)\/(\d+)/g, '\\frac{$1}{$2}').replace(/\*/g, '');
   const arma = (tipo, q) => (q.eq ? { f: `${lt(q.eq[0])}=${lt(q.eq[1])}` } : { f: t(q.f), ...(q.c ? { c: q.c } : {}), ...(q.orden ? { orden: q.orden } : {}) });
   // ------------------------------------------------------------ Del módulo abierto al cuaderno
+  /** 1.6667 se escribe 5/3, para que el enunciado quede como en clase. */
+  const frac3 = (v) => { const k = [1, 2, 3, 4, 6].find((d) => Math.abs(v * d - Math.round(v * d)) < 1e-3 * d); return k === 1 || !k ? String(v) : `${Math.round(v * k)}/${k}`; };
   const DES = {
     reglas: (p) => ['derivar', { f: p.ec }], derivada: (p) => ['derivar', { f: { x2: 'x^2', x3: 'x^3', raiz: 'raiz(x)', inv: '1/x', sen: 'sen(x)', exp: 'e^x', ln: 'ln(x)' }[p.f] }], limlibre: (p) => ['limite', { f: p.ec, c: /inf|∞|oo/.test(p.c) ? (/^\s*-/.test(p.c) ? '-\\infty' : '\\infty') : t(p.c) }],
     cadena: (p) => { const u = { lin: `(${p.a}*x+(${p.b}))`, cua: `(${p.a}*x^2+(${p.b}))`, sen: `(${p.a}*sen(x)+(${p.b}))` }[p.int]; return ['derivar', { f: { u2: `${u}^2`, u3: `${u}^3`, raiz: `raiz${u}`, sen: `sen${u}`, exp: `e^${u}`, ln: `ln${u}` }[p.ext] }]; },
@@ -48,6 +50,18 @@
     extremos: (p) => ['estudio', { f: `${p.a}*x^3+(${p.b})*x^2+(${p.c})*x+(${p.d})` }], estudio: (p) => ['estudio', { f: p.ec }], teoremas: (p) => ['estudio', { f: p.ec }], newton: (p) => ['ecuacion', { eq: [p.ec, '0'] }], taylor: (p) => ['derivar', { f: p.ec }],
     implicita: (p) => ['implicita', { tex: { cir: `x^2+y^2=${p.a ** 2}`, par: `y^2=${4 * p.a}x`, eli: `\\frac{x^2}{${p.a ** 2}}+\\frac{y^2}{${p.b ** 2}}=1`, hip: `\\frac{x^2}{${p.a ** 2}}-\\frac{y^2}{${p.b ** 2}}=1`, fol: `x^3+y^3=${3 * p.a}xy` }[p.c] }], general: (p) => ['implicita', { tex: `${p.A}x^2+(${p.B})xy+(${p.C})y^2+(${p.D})x+(${p.E})y+(${p.F})=0` }],
   };
+  Object.assign(DES, {
+    tangente: (p) => ['derivar', { f: p.f }], graficas: (p) => ['estudio', { f: p.f }], logaritmica: (p) => ['derivar', { f: p.o === 'pot' ? `(${p.u})^(${p.v})` : `(${p.u})^(${frac3(p.a)})*(${p.v})^(${frac3(p.b)})/(${p.w})^(${frac3(p.c)})` }],
+    cuadratica: (p) => { const q = p.o === 'lin' ? { a: 0, b: p.m, c: p.n } : p.o === 'cho' ? CALC.parabola.chorro(p.v, p.g, p.h0) : p, r = (v) => Number(v.toPrecision(4)); return ['ecuacion', { eq: [`(${r(q.a)})*x^2+(${r(q.b)})*x+(${r(q.c)})`, '0'] }]; },
+    exponencial: (p) => ['ecuacion', { eq: [`${p.y0}*e^(${p.k}x)`, `${p.ym}`] }],
+  });
+  const r4 = (v) => { const x = Number(v.toPrecision(4)); return Math.abs(x) < 1e-4 && x ? x.toFixed(12).replace(/0+$/, '') : String(x); };
+  Object.assign(DES, { // Cálculo en el agua: la función del módulo con los datos de los controles, redondeados a cuatro cifras
+    mezcla: (p) => ['derivar', { f: `${r4(p.Ce)}+(${r4(p.C0 - p.Ce)})*e^(-${r4((p.Q * 3.6) / p.V)}x)` }], vaciado: (p) => ['derivar', { f: `(${r4(Math.sqrt(p.h0))}-${r4(30 * p.Cd * (p.d / 100 / p.D) ** 2 * Math.sqrt(19.62))}x)^2` }], hidrograma: (p) => ['derivar', { f: `${r4(p.Qb)}+${r4(p.Qp)}*(x/${r4(p.tp)})^(${r4(p.n)})*e^(${r4(p.n)}*(1-x/${r4(p.tp)}))` }],
+    logistica: (p) => ['derivar', { f: `${p.K}/(1+${r4((p.K - p.P0) / p.P0)}*e^(-${r4(p.r / 100)}x))` }], vertedero: (p) => ['derivar', { f: p.o === 'rec' ? `${r4((2 / 3) * p.Cd * Math.sqrt(19.62) * p.b)}*x^(3/2)` : `${r4((8 / 15) * p.Cd * Math.sqrt(19.62) * Math.tan((p.th * Math.PI) / 360))}*x^(5/2)` }], infiltracion: (p) => ['derivar', { f: `${r4(p.fc)}x+${r4((p.f0 - p.fc) / p.k)}*(1-e^(-${r4(p.k)}x))` }],
+    diametro: (p) => { const r = CALC.MODULOS.find((q) => q.id === 'diametro').calcular(p); return ['ecuacion', { eq: [`${r4((1.5 * r.a) / 1000)}*raiz(x)`, `${r4((5 * r.b) / 1000)}/x^6`] }]; },
+    energia: (p) => ['ecuacion', { eq: [`1-${r4((p.Q / p.b) ** 2 / 9.81)}/x^3`, '0'] }], regulacion: (p) => ['derivar', { f: `${r4(p.Vt)}-${r4(((p.a / 100) * p.Qm * 43.2) / Math.PI)}*(1+sen(pi/12*(x-${r4(p.tp)})))` }],
+  });
   DES.superior = (p) => { const m = CALC.MODULOS.find((q) => q.id === 'superior'); let f = 'x^3-6x^2+9x'; try { f = m.calcular(p).txt; } catch (e) { /* datos sin sentido: queda el ejemplo */ } return ['derivar', { f, orden: '2' }]; };
   DES.compuesta = (p) => (p.o === 'comp' ? ['derivar', { f: String(p.f).replace(/(?<![a-z])x(?![a-z])/gi, `(${p.g})`) }] : ['ecuacion', { eq: [{ lin: `(${p.a})*x+(${p.b})`, cua: `(x-(${p.a}))^2+(${p.b})`, exp: `(${p.a})*e^x+(${p.b})`, ln: `(${p.a})*ln(x)+(${p.b})`, rec: `(${p.a})/x+(${p.b})`, cub: `(${p.a})*x^3+(${p.b})` }[p.k], String(Number({ lin: p.a * 2 + p.b, cua: 4 + p.b, exp: p.a * 3 + p.b, ln: p.a + p.b, rec: p.a / 2 + p.b, cub: 8 * p.a + p.b }[p.k].toFixed(4)))] }]);
   const PLA = { // módulos con problemas de texto: el mismo problema, con los datos de los controles

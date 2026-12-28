@@ -56,7 +56,12 @@
     if (CALC.paginas && CALC.paginas[id] && PAGS().some((x) => x[0] === id)) return pagina(id, q);
     const uno = CALC.MODULOS.find((x) => x.id === P.inicio) || (CALC.MODULOS.length < 4 && CALC.MODULOS[0]); if (uno) return mostrar(uno, q); return pagina('inicio', q);
   }
-  const marcar = (id) => { document.querySelectorAll('#lista a').forEach((a) => { if (a.dataset.id === id) { a.setAttribute('aria-current', 'page'); const d = a.closest('details'); if (d) d.open = true; } else a.removeAttribute('aria-current'); }); avances(); };
+  /** Marca la página abierta en el menú: deja desplegado solo su grupo y la pone a la vista. */
+  const marcar = (id) => {
+    let A = null; document.querySelectorAll('#lista a').forEach((a) => { if (a.dataset.id === id) { a.setAttribute('aria-current', 'page'); A = a; } else a.removeAttribute('aria-current'); }); avances(); if (!A) return;
+    const d = A.closest('details'), todos = [...document.querySelectorAll('#lista details')]; if (d) todos.forEach((x) => { if (x === d) x.open = true; else if (todos.length > 2) x.open = false; });
+    const r = $('riel'), a = A.getBoundingClientRect(), c = r.getBoundingClientRect(); if (r.scrollHeight > r.clientHeight && (a.top < c.top + 8 || a.bottom > c.bottom - 8)) r.scrollTop += a.top - c.top - r.clientHeight / 2;
+  };
   const avances = () => { if (CALC.estudio) document.querySelectorAll('#lista a[data-id] .hecho').forEach((i) => { const k = CALC.estudio.avance(i.parentNode.dataset.id); i.style.setProperty('--k', k * 100 + '%'); i.hidden = !k; }); };
   const solo = (id) => { ['modulo', 'pagina', 'examen', 'cuaderno'].forEach((x) => { $(x).hidden = x !== id; }); document.body.dataset.pag = id; if (document.body.classList.contains('pleno')) pleno(); };
   const titulo = (t) => { const b = (CALC.PROYECTO || {}).titulo; document.title = t ? `${F.plano(t)} | ${b}` : b; };

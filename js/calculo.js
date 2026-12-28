@@ -107,6 +107,8 @@
   }
   // ------------------------------------------------------------ Escritura en HTML
   const nh = (a) => (a.q === 1 ? util(a.p, 6) : a.q > 999 ? util(v(a), 5) : null), frac = (a, b) => `<span class="frac"><span data-n>${a}</span><span data-d>${b}</span></span>`;
+  /** Paréntesis altos, para encerrar fracciones. */
+  const pg = (x) => `<span class="jun"><span class="pg">(</span>${x}<span class="pg">)</span></span>`;
   /** html(nodo): fórmula lista para mostrar. */
   function html(a, niv = 0) { // niv: 0 suelto, 1 factor de un producto, 2 base de una potencia
     const pr = (s, si) => (si ? `(${s})` : s);
@@ -164,5 +166,5 @@
   /** « + 3» o « − 3», para armar expresiones. */
   const sg = (x, c) => (x < 0 ? ` − ${N(-x, c)}` : ` + ${N(x, c)}`);
   const recta = (m, b) => { const a = Math.abs(m) < 1e-9 ? '' : `${Math.abs(m - 1) < 1e-9 ? '' : Math.abs(m + 1) < 1e-9 ? '−' : N(m)}<i>x</i>`; return a ? a + (Math.abs(b) < 1e-9 ? '' : sg(b)) : N(b); };
-  CALC.motor = { ENV, TAB, poli, limpia, partes, n, X, E, PI, divide: entre, por, mas, pot, fn, leer, val, der, html, pasos, muestra, ventana, N, par, sg, recta, frac };
+  CALC.motor = { ENV, TAB, poli, limpia, partes, n, X, E, PI, divide: entre, por, mas, pot, fn, leer, val, der, html, pasos, muestra, ventana, N, par, sg, recta, frac, pg };
 })(typeof window !== 'undefined' ? window : globalThis);

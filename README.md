@@ -1,6 +1,6 @@
 # Simulador de cálculo diferencial para Ingeniería del Agua
 
-Laboratorio web interactivo en 3D, en español y de nivel universitario. <!-- cuentas -->35 módulos con teoría y fuentes, 175 preguntas explicadas, 35 problemas resueltos, 311 clases de retos con números al azar, 8 experimentos con tus datos, 31 problemas con texto que se revisan línea por línea y 100 comprobaciones contra valores externos.<!-- /cuentas -->
+Laboratorio web interactivo en 3D, en español y de nivel universitario. <!-- cuentas -->47 módulos con teoría y fuentes, 235 preguntas explicadas, 47 problemas resueltos, 425 clases de retos con números al azar, 12 experimentos con tus datos, 31 problemas con texto que se revisan línea por línea y 123 comprobaciones contra valores externos.<!-- /cuentas -->
 
 **Abrir el simulador:** https://apandrespenaloza.github.io/simulador_calculo_diferencial_ing_agua/ (después de activar GitHub Pages)
 
@@ -45,9 +45,12 @@ Los módulos siguen las unidades del programa de Cálculo Diferencial Aplicado (
 | 2 | 3 | Continuidad y derivabilidad de una función a trozos | Una función a trozos es continua en el empalme si los límites laterales coinciden con su valor, y es derivable si además coinciden las derivadas laterales. |
 | 2 | 3 | Formas indeterminadas: límite de cualquier función | Se identifica la forma indeterminada, se transforma a 0/0 o ∞/∞ si hace falta y se aplica la regla de L’Hôpital hasta que el límite se obtenga por sustitución. |
 | 2 | 4 | La derivada: de la secante a la tangente | La derivada es el límite del cociente incremental: la pendiente a la que tienden las rectas secantes cuando h tiende a 0. |
+| 2 | 4 | Recta tangente y recta normal | Vista de cerca, la gráfica de una función derivable se confunde con una recta. Esa recta es la tangente, su pendiente es la derivada y la normal es su perpendicular. |
 | 2 | 4 | Reglas de derivación paso a paso | Las funciones elementales se derivan combinando unas pocas reglas. Se empieza por la última operación que se haría al evaluar: suma, producto, cociente o composición. |
 | 2 | 4 | Regla de la cadena | La derivada de una función compuesta es el producto de las derivadas de sus componentes, cada una evaluada en su argumento. El tren de engranajes lo representa: las relaciones de transmisión se multiplican. |
+| 2 | 4 | Las gráficas de una función y de sus derivadas | La altura de la gráfica de f′ es la pendiente de f, y la de f″, la pendiente de f′. Con el signo de las derivadas se sabe dónde sube la función y hacia dónde se curva. |
 | 3 | 5 | Derivación implícita | Una ecuación F(x, y) = 0 define localmente a y como función de x aunque no se pueda despejar. Al derivar los dos lados con la regla de la cadena se obtiene dy/dx. |
+| 3 | 5 | Derivación logarítmica | El logaritmo convierte un producto en una suma y un exponente en un factor. Al derivar ln y aparece y′/y, el cambio relativo, que es la suma de los aportes de cada factor. |
 | 3 | 5 | Razones de cambio relacionadas | Si dos magnitudes están ligadas por una ecuación y ambas dependen del tiempo, sus rapideces también lo están: se deriva la ecuación respecto a t y se despeja la que falta. |
 | 3 | 5 | Derivadas de orden superior: velocidad y aceleración | La primera derivada de la posición es la velocidad y la segunda, la aceleración. Comparar sus signos indica si el movimiento se hace más rápido o más lento. |
 | 3 | 6 | Máximos, mínimos y concavidad | El signo de la primera derivada determina dónde la función crece o decrece; el de la segunda, su concavidad. Con los dos se localizan y clasifican los extremos. |
@@ -65,6 +68,15 @@ Aplicaciones de ingeniería. La unidad indica qué tema del curso usan.
 |---|---|---|
 | 6 | Tubería parcialmente llena: caudal máximo | En una tubería circular con flujo a superficie libre, el caudal de Manning no es máximo a sección llena: el máximo ocurre con y/D ≈ 0,94, porque cerca del llenado el perímetro mojado crece más rápido que el área. |
 | 6 | Oxígeno crítico en un río | Aguas abajo de un vertimiento, el déficit de oxígeno crece mientras el consumo supera a la reaireación y luego disminuye. El punto crítico ocurre donde dD/dt = 0. |
+| 4 | Vertedero de aforo: derivada y error de medición | Un vertedero convierte una altura en un caudal. La derivada dice cuánto cambia el caudal por cada centímetro, y con ella se estima el error del aforo. |
+| 4 | Infiltración: lámina acumulada y su derivada | La lámina de agua que ha entrado al suelo es una función del tiempo, y su derivada es la capacidad de infiltración. En el modelo de Horton esa capacidad decae hasta un valor constante. |
+| 3 | Tanque de mezcla: una concentración que se estabiliza | En un tanque bien mezclado la concentración tiende a la de la entrada. La diferencia entre las dos decae de forma exponencial, con el tiempo de residencia V/Q como escala. |
+| 5 | Vaciado de un tanque por un orificio | La velocidad de salida depende de la raíz del nivel. Por eso el nivel no baja a ritmo constante: cae rápido al comienzo y cada vez más despacio. |
+| 6 | Hidrograma de crecida: máximo e inflexiones | El caudal de una crecida sube, alcanza un máximo y baja. Su derivada dice a qué ritmo cambia, y las inflexiones señalan cuándo sube y cuándo baja más rápido. |
+| 6 | Crecimiento logístico y demanda de agua | Una población crece casi exponencialmente al comienzo y se frena al acercarse a su límite. La inflexión señala cuándo crece más rápido y, por tanto, cuándo aumenta más rápido la demanda de agua. |
+| 6 | Diámetro económico de una línea de bombeo | Un tubo grande cuesta más y uno pequeño gasta más energía. La suma de los dos costos tiene un mínimo, y la derivada lo encuentra. |
+| 6 | Energía específica y profundidad crítica | Con un caudal fijo, el agua de un canal puede pasar profunda y lenta o poco profunda y rápida. Entre los dos regímenes hay una profundidad crítica, donde la energía es mínima. |
+| 6 | Tanque de regulación: volumen máximo y mínimo del día | Al tanque entra un caudal constante y sale el que consume la población. Su derivada es la diferencia entre los dos, y el volumen es máximo o mínimo cuando son iguales. |
 <!-- /agua -->
 
 ### Temas complementarios (fuera del programa)

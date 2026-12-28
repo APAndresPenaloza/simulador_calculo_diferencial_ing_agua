@@ -243,6 +243,7 @@ footer { padding: 18px 16px 34px; color: var(--tinta2); font-size: .9rem; border
 }
 
 /* Fórmulas: fracciones de los procedimientos y notación matemática de la teoría */
+.jun { white-space: nowrap; } .pg { display: inline-block; font-size: 1.85em; font-weight: 300; line-height: 1; vertical-align: middle; transform: translateY(-.04em); }
 .frac { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.22; margin: 0 .12em; } .frac > span { padding: 0 .22em; } .frac > span:first-child { border-bottom: 1.5px solid currentColor; }
 .gen, .sus, dd, .lecturas b { white-space: normal; } .lecturas b .frac { font-size: .8em; } .sus, .gen { padding: 5px 0; }
 .tema .gen, .formulas .gen, .pasos-r .gen { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.5em; } .tz { max-width: 100%; } @media (max-width: 520px) { .tema .gen, .formulas .gen, .pasos-r .gen { font-size: .95rem; } }

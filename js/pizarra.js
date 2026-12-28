@@ -20,7 +20,7 @@
     const o = { g, w, h, X, Y, P: (x, y, z = 0) => [X(x), Y(y), z], ve: () => v,
       /** Prepara la ventana [x0, x1, y0, y1]. Con { ejeY: false } solo hay eje x, abajo: para rectas numéricas y tablas de signos. */
       empieza(q, ej = ['x', 'y'], { ejeY = true } = {}) {
-        v = q.slice(); us = new Set(); const px = paso(v[1] - v[0]), py = paso(v[3] - v[2]), ex = ejeY ? Math.max(v[2], Math.min(v[3], 0)) : v[2], ey = Math.max(v[0], Math.min(v[1], 0)); let i = 0;
+        v = q.slice(); us = new Set(); const px = paso(v[1] - v[0]), py = paso(((v[3] - v[2]) * 5) / Math.max(2, Math.min(5, Math.round(h / 0.8)))), ex = ejeY ? Math.max(v[2], Math.min(v[3], 0)) : v[2], ey = Math.max(v[0], Math.min(v[1], 0)); let i = 0;
         for (let x = Math.ceil(v[0] / px - 1e-9) * px; x <= v[1] + 1e-9; x += px) { const c = Math.abs(x) < px / 1e6 ? 0 : x; barra('vx' + i, [X(c), 0, -0.48], [X(c), h, -0.48], '#7B6BB8', 0.008); if (c !== 0) o.letra('nx' + i, X(c), Math.max(0.14, Y(ex) - 0.17), util(Number(c.toPrecision(8)), 4), { alto: 0.25, z: -0.3 }); i++; }
         i = 0; if (ejeY) for (let y = Math.ceil(v[2] / py - 1e-9) * py; y <= v[3] + 1e-9; y += py) { const c = Math.abs(y) < py / 1e6 ? 0 : y; barra('hy' + i, [-w / 2, Y(c), -0.48], [w / 2, Y(c), -0.48], '#7B6BB8', 0.008); if (c !== 0) o.letra('ny' + i, Math.max(-w / 2 + 0.22, X(ey) - 0.27), Y(c), util(Number(c.toPrecision(8)), 4), { alto: 0.25, z: -0.3 }); i++; }
         barra('ex', [-w / 2, Y(ex), -0.42], [w / 2, Y(ex), -0.42], T.C.eje, 0.022); if (ejeY) barra('ey', [X(ey), 0, -0.42], [X(ey), h, -0.42], T.C.eje, 0.022);
@@ -38,6 +38,14 @@
         seg.forEach((s, i) => { const A = une(i, i - 1), B = une(i, i + 1), f = z + d / 2, r = z - d / 2, a1 = [s[0] + A[0] * gr, s[1] + A[1] * gr], a2 = [s[0] - A[0] * gr, s[1] - A[1] * gr], b1 = [s[2] + B[0] * gr, s[3] + B[1] * gr], b2 = [s[2] - B[0] * gr, s[3] - B[1] * gr];
           Q([...a1, f], [...b1, f], [...b1, r], [...a1, r], [...A, 0], [...B, 0]); Q([...a2, r], [...b2, r], [...b2, f], [...a2, f], [-A[0], -A[1], 0], [-B[0], -B[1], 0]); Q([...a2, f], [...b2, f], [...b1, f], [...a1, f], [0, 0, 1], [0, 0, 1]); Q([...a1, r], [...b1, r], [...b2, r], [...a2, r], [0, 0, -1], [0, 0, -1]); });
         m.geometry.dispose(); m.geometry = new THREE.BufferGeometry(); m.geometry.setAttribute('position', new THREE.Float32BufferAttribute(Pn, 3)); m.geometry.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); m.visible = seg.length > 0; m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m;
+      },
+      /** Sólido bajo una curva, desde y = base: volumen acumulado, agua, etc. Los puntos van de izquierda a derecha. */
+      area(k, pts, color, { base = 0, fondo: d = 0.5, op = 0.5, z = 0 } = {}) {
+        const m = pieza(k, () => { const q = new THREE.Mesh(new THREE.BufferGeometry(), T.mat(color, { op, rug: 0.12, lado: 2, propio: true, acabado: 'liquido' })); q.frustumCulled = false; q.renderOrder = 1; return q; }), lim = (y) => Math.max(v[2], Math.min(v[3], y)), l = pts.filter(([x, y]) => y !== null && x >= v[0] - 1e-9 && x <= v[1] + 1e-9).map(([x, y]) => [X(x), Y(lim(y))]), b = Y(lim(base)), f = z + d / 2, r = z - d / 2, Pn = [], Nn = [];
+        const Q = (a, c, e, g2, n) => { Pn.push(...a, ...c, ...e, ...a, ...e, ...g2); for (let i = 0; i < 6; i++) Nn.push(...n); };
+        for (let i = 1; i < l.length; i++) { const [a, c] = l[i - 1], [e, h2] = l[i], L = Math.hypot(e - a, h2 - c) || 1; Q([a, b, f], [e, b, f], [e, h2, f], [a, c, f], [0, 0, 1]); Q([a, c, f], [e, h2, f], [e, h2, r], [a, c, r], [-(h2 - c) / L, (e - a) / L, 0]); }
+        if (l.length > 1) { const [a, c] = l[0], [e, h2] = l[l.length - 1]; Q([a, b, r], [a, b, f], [a, c, f], [a, c, r], [-1, 0, 0]); Q([e, b, f], [e, b, r], [e, h2, r], [e, h2, f], [1, 0, 0]); }
+        m.geometry.dispose(); m.geometry = new THREE.BufferGeometry(); m.geometry.setAttribute('position', new THREE.Float32BufferAttribute(Pn, 3)); m.geometry.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); m.visible = l.length > 1; m.material.color.copy(T.col(color)); return m;
       },
       dentro: (x, y) => x >= v[0] - 1e-9 && x <= v[1] + 1e-9 && y >= v[2] - 1e-9 && y <= v[3] + 1e-9,
       punto(k, x, y, color, r = 0.15, z = 0.36) { const m = pieza(k, () => new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), T.mat(color, { emis: 0.3, rug: 0.3, propio: true }))); m.scale.setScalar(r); m.visible = Number.isFinite(y) && o.dentro(x, y); m.position.set(X(x), Y(y), z); m.material.color.copy(T.col(color)); m.material.emissive.copy(T.col(color)); return m; },
