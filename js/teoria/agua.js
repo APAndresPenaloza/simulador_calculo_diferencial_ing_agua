@@ -127,7 +127,7 @@
     teoria: [
       { t: 'Energía específica', p: R`Es la energía por unidad de peso, medida desde el fondo del canal: la profundidad más la altura de velocidad. En un canal rectangular se usa el caudal por unidad de ancho, $q=\frac Qb$.`, ec: R`E(y)=y+\frac{v^2}{2g}=y+\frac{q^2}{2g\,y^2}` },
       { t: 'Profundidad crítica', p: R`Con $q$ fijo, $E$ tiende a infinito cuando $y\to0^{+}$ y cuando $y\to\infty$. Entre los dos extremos hay un mínimo.`, ec: [R`E^{\prime}(y)=1-\frac{q^2}{g\,y^3}=0\ \Rightarrow\ y_c=\sqrt[3]{\frac{q^2}{g}}`, R`E_{\text{mín}}=\frac32\,y_c`] },
-      { t: 'La derivada y el número de Froude', p: R`Como $\text{Fr}^2=\frac{v^2}{gy}=\frac{q^2}{gy^3}$, el signo de la derivada distingue los regímenes.`, ec: R`E^{\prime}(y)=1-\text{Fr}^2`, d: R`$\text{Fr}<1$: subcrítico, y $E$ crece con $y$. $\text{Fr}>1$: supercrítico, y $E$ decrece con $y$.` },
+      { t: 'La derivada y el número de Froude', p: R`Como $\mathrm{Fr}^2=\frac{v^2}{gy}=\frac{q^2}{gy^3}$, el signo de la derivada distingue los regímenes.`, ec: R`E^{\prime}(y)=1-\mathrm{Fr}^2`, d: R`$\mathrm{Fr}<1$: subcrítico, y $E$ crece con $y$. $\mathrm{Fr}>1$: supercrítico, y $E$ decrece con $y$.` },
       { t: 'Profundidades alternas', p: R`Cada energía mayor que la mínima se alcanza con dos profundidades. Son raíces de una ecuación cúbica, y conocida una se halla la otra.`, ec: R`y_2=\frac{V_1+\sqrt{V_1^2+4V_1y_1}}{2},\qquad V_1=\frac{q^2}{2g\,y_1^2}` },
       { t: 'Caudal máximo con una energía dada', p: R`Si lo que está fijo es $E$, el caudal es $q=y\sqrt{2g(E-y)}$. Su máximo también está en la profundidad crítica, $y=\frac23E$.`, ec: R`q_{\text{máx}}=\sqrt{g\left(\tfrac23E\right)^3}` },
       { t: 'Escalón en el fondo', p: R`Un escalón de altura $\Delta z$ resta energía específica al flujo. En régimen subcrítico el nivel baja, y si $\Delta z=E_1-E_{\text{mín}}$ el flujo se vuelve crítico sobre él. Así funcionan muchos aforadores.` },
@@ -135,7 +135,7 @@
     supuestos: ['Canal rectangular, de poca pendiente, con velocidad uniforme en la sección.', 'No se consideran pérdidas de energía.', R`Se usa $g=9{,}81\ \text{m/s}^2$.`],
     preguntas: [
       ['¿Por qué se evita diseñar un canal cerca de la profundidad crítica?', R`Porque ahí $E^{\prime}\approx0$: una variación pequeña de energía cambia mucho la profundidad, y la superficie ondula.`],
-      ['El agua en régimen subcrítico pasa sobre un escalón pequeño. ¿El nivel sube o baja?', R`Baja. $E$ disminuye en $\Delta z$ y la profundidad, en $\frac{\Delta z}{1-\text{Fr}^2}$, que es mayor: la superficie del agua desciende.`],
+      ['El agua en régimen subcrítico pasa sobre un escalón pequeño. ¿El nivel sube o baja?', R`Baja. $E$ disminuye en $\Delta z$ y la profundidad, en $\frac{\Delta z}{1-\mathrm{Fr}^2}$, que es mayor: la superficie del agua desciende.`],
       [R`¿Cómo cambia la profundidad crítica si el caudal se multiplica por 8?`, R`Se multiplica por $8^{2/3}=4$.`],
     ],
     fuentes: ['chow', 'mott', 'stewart'],

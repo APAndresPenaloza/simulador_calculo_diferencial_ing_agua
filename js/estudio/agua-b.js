@@ -151,7 +151,7 @@
   pon('energia', {
     quiz: [
       ['En la profundidad crítica, la energía específica es', ['mínima', 'máxima', 'cero', 'igual a la profundidad'], R`$E^{\prime}(y_c)=0$ y $E^{\prime\prime}>0$.`],
-      [R`La derivada $\frac{dE}{dy}=1-\text{Fr}^2$ es negativa cuando el flujo es`, ['supercrítico', 'subcrítico', 'crítico', 'uniforme'], R`$1-\text{Fr}^2<0$ equivale a $\text{Fr}>1$: flujo rápido y poco profundo.`],
+      [R`La derivada $\frac{dE}{dy}=1-\mathrm{Fr}^2$ es negativa cuando el flujo es`, ['supercrítico', 'subcrítico', 'crítico', 'uniforme'], R`$1-\mathrm{Fr}^2<0$ equivale a $\mathrm{Fr}>1$: flujo rápido y poco profundo.`],
       ['Con la misma energía específica, un caudal puede pasar con', ['dos profundidades', 'una sola profundidad, siempre', 'tres profundidades reales positivas', 'cualquier profundidad'], 'Una es subcrítica y la otra, supercrítica. Se llaman alternas.'],
       [R`Si $y_c=0{,}8$ m, la energía mínima es`, ['1,2 m', '0,8 m', '1,6 m', '0,4 m'], R`$E_{\text{mín}}=\frac32y_c$.`],
       ['El caudal por metro de ancho se multiplica por 8. La profundidad crítica', ['se multiplica por 4', 'se multiplica por 8', 'se multiplica por 2', 'se multiplica por 64'], R`$y_c$ es proporcional a $q^{2/3}$, y $8^{2/3}=4$.`],

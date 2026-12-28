@@ -135,7 +135,7 @@
     ['Hidrograma', R`Gráfica del caudal de un río o de un tubo en función del tiempo.`, 'hidrograma'],
     ['Ley de Torricelli', R`$v=\sqrt{2gh}$: velocidad ideal con la que sale el agua por un orificio que está a una profundidad $h$.`, 'vaciado'],
     ['Modelo logístico', R`Crecimiento con un límite $K$: $P^{\prime}=rP\left(1-\frac PK\right)$. Es máximo en $P=\frac K2$.`, 'logistica'],
-    ['Número de Froude', R`$\text{Fr}=\frac{v}{\sqrt{gy}}$. Compara la velocidad del agua con la de una onda superficial: menor que 1 en flujo subcrítico y mayor que 1 en supercrítico.`, 'energia'],
+    ['Número de Froude', R`$\mathrm{Fr}=\frac{v}{\sqrt{gy}}$. Compara la velocidad del agua con la de una onda superficial: menor que 1 en flujo subcrítico y mayor que 1 en supercrítico.`, 'energia'],
     ['Profundidad crítica', R`La que tiene energía específica mínima para un caudal dado. En un canal rectangular, $y_c=\sqrt[3]{\frac{q^2}{g}}$.`, 'energia'],
     ['Tiempo de residencia', R`$\frac VQ$: tiempo medio que el agua permanece en un tanque.`, 'mezcla'],
     ['Vertedero', R`Barrera sobre la que pasa el agua. La altura sobre la cresta permite calcular el caudal.`, 'vertedero'],
