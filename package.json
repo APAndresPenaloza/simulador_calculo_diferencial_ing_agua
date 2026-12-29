@@ -1,0 +1,9 @@
+{
+  "name": "simulador-calculo-diferencial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador de cálculo diferencial para Ingeniería del Agua. Se abre con index.html, sin instalar nada.",
+  "scripts": {
+    "test": "node --test \"pruebas/*.test.js\""
+  }
+}

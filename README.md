@@ -113,7 +113,7 @@ El motor (`js/calculo.js`) lee la función, la deriva con reglas exactas y arma 
 
 Los datos de tanques, ríos, redes y municipios son ejemplos inventados, y los que vienen escritos en las hojas de los experimentos son un ejemplo que se reemplaza por las mediciones propias. Los límites de diseño del alcantarillado sanitario, las dotaciones y el volumen mínimo de los tanques son los de la Resolución 0330 de 2017 (RAS), consultada en diciembre de 2026.
 
-Para correr todas las pruebas: `node --test pruebas/motor.test.js`.
+Para correr todas las pruebas: `npm test`.
 
 ## Archivos
 
@@ -136,6 +136,18 @@ Para correr todas las pruebas: `node --test pruebas/motor.test.js`.
 | `js/tex.js`, `js/graficas.js`, `js/pizarra.js`, `js/escena3d.js`, `js/estudio.js`, `js/app.js` | Fórmulas, gráficas, pizarra y vista 3D, pestañas de práctica y página |
 | `sw.js`, `app.webmanifest` | Copia para usar sin conexión e instalación en el celular |
 | `lib/` | Three.js, MathLive (editor de ecuaciones) y tipografías, con sus licencias |
+
+## Cómo se desarrolla
+
+Con [Spec Kit](https://github.com/github/spec-kit): primero se escribe qué debe hacer, después cómo, y solo entonces se cambia el código.
+
+| Dónde | Qué hay |
+|---|---|
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Las reglas que todo cambio respeta |
+| [`specs/001-simulador-calculo/`](specs/001-simulador-calculo/spec.md) | Qué hace el simulador (`spec.md`), cómo está hecho (`plan.md`) y qué se comprobó (`tasks.md`) |
+| `pruebas/` | Al menos una prueba por cada requisito `FR-xxx` |
+
+`npm test` corre todas las pruebas, también en un navegador si Playwright está instalado. Deben pasar antes de subir un cambio a `main`.
 
 ## Autor
 
